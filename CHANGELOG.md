@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 0.5.0: Enforcement and reuse
+
+**Added**
+- Review: a fix in `dev/` counts only when the shipped recipe has it (`shipped:` evidence line). Standards: reuse evidence line before adding text or a skill, evidence over rules, and a mistake seen twice becomes a check.
+- Clean: covers project instructions and memory files; every content cut is approved by the owner; split-by-heading recipe.
+- Porting and merging audit every reference file in full; large builds list decisions and ask all open questions; hand off at about 60% context; delivery includes an account-level load instruction; one `main` branch, no release branch.
+
+**Changed**
+- `P023` legacy names listed in `.public-safety-allow` are warnings in the shipped recipe too.
+- `S017` ignores synced shared copies; `S022` says to re-run the trigger check after rewording.
+- The packager leaves out `AGENTS.md` unless a shipped file names it.
+
+**Fixed**
+- The package recipe fallback also looks for `~/.claude`; the review skill names `X014`, not the retired `R001`.
+
 ## 0.4.1: Agent factory workflow
 
 **Added**

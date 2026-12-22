@@ -2,6 +2,8 @@
 
 Extract answers from the conversation and attached files first. Decide items 2 to 8 yourself and show them as defaults in the plan; ask at most three questions, only ones the user alone can answer, in the same message as the plan, in plain words. Treat attached learnings/checklists as raw material to generalize: flag project-specific details and ask whether they belong.
 
+**Large build** (several skills or components, or a port or merge): the three-question limit does not apply. Before building, list what is already decided with its source and ask everything still open in question boxes (the question tool; a numbered list where there is none).
+
 ## Ask (skip anything already known)
 
 1. **Who uses it and where** (ask together with the plan, not before it): just me · my team · my whole organization · anyone. Then the surface: Claude Code · Cowork · claude.ai chat · not sure. "Not sure" → portable skill frontmatter and a `.plugin` that loads everywhere. Cowork, chat, or "not sure" → portable frontmatter only (works in claude.ai/API upload); Claude Code only → extended fields allowed, still portable by default unless a feature needs them.

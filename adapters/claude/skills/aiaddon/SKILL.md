@@ -21,7 +21,7 @@ The user should never need to know what a manifest, frontmatter, or MCP is. Talk
 - **Invoked with no request, or the request is vague:** ask one short question and stop:
   > What would you like Claude to do for you? Describe it the way you'd explain it to a colleague. For example: "turn my meeting notes into action items", "check every blog draft against our style guide", "pull this week's numbers from our CRM into a summary", or "fix the skill I already have".
 - **Request is clear:** don't ask; restate it in one plain sentence and continue.
-- Work out the technical choices yourself (component types, names, structure, output format, which tools it touches) and show them as a short plan in plain words, with your defaults filled in. Ask the user only what they alone can answer: who will use it, where they use Claude, and the content only they have (their checklist, rules, or names). At most three questions, in the same message as the plan; never a questionnaire before the plan.
+- Work out the technical choices yourself (component types, names, structure, output format, which tools it touches) and show them as a short plan in plain words, with your defaults filled in. Ask the user only what they alone can answer: who will use it, where they use Claude, and the content only they have (their checklist, rules, or names). At most three questions, in the same message as the plan; never a questionnaire before the plan (large builds: `aiaddon-plan/references/scoping.md`).
 - Default to the smallest thing that works. A single skill beats a plugin when one skill covers it.
 - Match the plan to how the user talks. When they describe a goal in everyday words and use no build terms (plugin, skill, connector, agent, hook, version, acronym), the plan says what Claude will do, what they'll receive, and how they'll share it, in a few short lines; keep build terms (router, version numbers, connector and guardrail names, companion prompt, test sets) out of it, since those defaults still apply and the scratchpad lists them. Name a tool or service only when it is one the user mentioned or must connect. When they use any build term, show the full technical plan the planner defines.
 
@@ -102,10 +102,11 @@ Read top to bottom; a row matches when any of its trigger phrases appears in the
 2. One skill enough? Don't chain.
 3. File unchanged since last validation? Reuse the result while iterating (the validate-extension recipe); packaging always validates fresh and keeps a package only when its contents still match.
 4. Only then the full workflow. No speculative re-checks or polish loops.
+5. Long work: hand off at about 60% of the context; no model change inside a running chat.
 
 ## 5. Finish
 
-Hand over the result first. When something was built or changed: the file, its install guide (install steps in two or three lines in the reply), the companion prompt as its own file (`<title-slug>.json`, next to the package, never inside it) with one line on importing it into Prompt Builder, and one example prompt to try. For a prompt: the prompt in one block with short notes, and the JSON file if asked. For an audit only: the reviewer's report (problem type, Original, Corrected for every finding). Then one scratchpad per `references/scratchpad.md`, opening with the request ledger: every request the user made, its status, and the context they need.
+Hand over the result first. When something was built or changed: the file, its install guide (install steps in two or three lines in the reply), the companion prompt as its own file (`<title-slug>.json`, next to the package, never inside it) with one line on importing it into Prompt Builder, one example prompt to try, and the account-level load instruction (`aiaddon:aiaddon-package` step 6). For a prompt: the prompt in one block with short notes, and the JSON file if asked. For an audit only: the reviewer's report (problem type, Original, Corrected for every finding). Then one scratchpad per `references/scratchpad.md`, opening with the request ledger: every request the user made, its status, and the context they need.
 
 ## Absorbed skills
 

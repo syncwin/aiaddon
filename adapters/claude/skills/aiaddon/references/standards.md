@@ -74,11 +74,11 @@ Grounded in the official skills docs.
 
 ## 5b. Lean build
 
-Write the least code, text, and files that meet the request. Reuse before creating; skip what isn't required and report `skipped: X, add when Y`. Simpler wins if it loses no required function.
+Write the least code, text, and files that meet the request. Reuse before creating; skip what isn't required and report `skipped: X, add when Y`. Before adding text or a skill, search the existing skills and references and give the evidence line `reused: <file:line>` or `none found: <searched>`; the reviewer fails a duplicate that already has a home. Simpler wins if it loses no required function.
 
 - **Lean, not thin:** cut wording, repetition, and filler; never an instruction, example, threshold, or data point the task needs (zero-loss check: `aiaddon-maintain/references/versioning.md` Part 1).
 - **One home per rule:** the validator flags a rule repeated across skills (`S017`) or copied from project instructions (`S018`, `--rules CLAUDE.md`). Keep it once and point to it.
-- **Sized to load:** `SKILL.md` bodies under 300 lines, references under 300 lines or split by topic (`S016`).
+- **Sized to load:** `SKILL.md` bodies under 300 lines, references under 300 lines or split by topic (`S016`; split recipe: `aiaddon-clean/references/workflow.md`).
 - **Context-aware:** include the rules this project needs, in references loaded for the task that needs them; never paste every rule into every skill.
 
 ## 5c. Security
@@ -102,6 +102,7 @@ An extension uses the capabilities its work needs because the structure requires
 - **Declared needs:** a skill's first lines name the skills, connectors, and inputs it depends on, and it stops with a plain message when one is missing instead of improvising around it.
 - **Gates as scripts:** validation, the secret scan, and behavior tests run as scripts that block packaging (`--require-evals`); in Claude Code a hook that exits 2 can block a skipped step. Instructions alone are the fallback, not the gate.
 - **Decision models** (small local classifiers): optional, Claude Code only, behind a script with a rules fallback, never the only check (`aiaddon-build/references/local-models.md`).
+- **Evidence over rules:** prefer a required evidence line that a reviewer checks to more rule text. A mistake of the same kind seen twice becomes a check (validator rule, review lens or evidence line), and each repeat is logged against it in `IMPROVEMENTS.md`.
 
 ## 6. GitHub
 
@@ -111,7 +112,7 @@ For any extension: `.gitignore`, `CHANGELOG.md`, and semver are always maintaine
 
 ## 7. Distribution (SyncWin standard 2026-11-09; every plugin built or reviewed here)
 
-- **One repo, both formats.** `.claude-plugin/marketplace.json` + plugin for whole-plugin install, and every skill self-contained under `skills/<name>/` so it also ships as its own zip. Release CI attaches `<plugin>.plugin` and one `<skill>.zip` per skill (`aiaddon-package/references/build-skill-zips.md` recipe, `.github/workflows/release-plugin.yml`). Big plugins: small core plus optional add-on plugins in the same marketplace.json.
+- **One repo, both formats.** `.claude-plugin/marketplace.json` + plugin for whole-plugin install, and every skill self-contained under `skills/<name>/` so it also ships as its own zip. Release CI attaches `<plugin>.plugin` and one `<skill>.zip` per skill (`aiaddon-package/references/build-skill-zips.md` recipe, `.github/workflows/release-plugin.yml`). One `main` branch serves both the public repo and the directory; no separate release branch. Big plugins: small core plus optional add-on plugins in the same marketplace.json.
 - **Install paths (document all in the README):** claude.ai / Cowork / desktop: add the GitHub repo as a marketplace (Customize > Plugins), or upload `<skill>.zip` from the Release (Customize > Skills). Claude Code: `/plugin marketplace add owner/repo` then `/plugin install`, or `npx skills add owner/repo --skill <name>`.
 - **Skills get used:** description trigger-first and <=300 chars (`S021`, `S022`); body <500 lines with the non-negotiable rules in the first ~30 lines (`S008`); <=10 must-rules; no `../` outside the skill folder (`S023`); always-on behaviour goes in a short core block in always-loaded text (profile preferences, project instructions, CLAUDE.md/AGENTS.md), the skill holds the detail.
 - **No required runtime:** hooks work in plain shell, Python/Node only for optional extras that skip silently (`H008`); each skill that runs a script says what Claude does when it cannot run (`aiaddon-build/references/skills.md`).
