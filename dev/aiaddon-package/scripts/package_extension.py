@@ -43,9 +43,9 @@ def info(root):
     raise SystemExit(f"not a plugin or skill directory: {root}")
 
 def files(root):
-    """Shipped files. AGENTS.md is left out unless another shipped file names it."""
+    """Shipped files. AGENTS.md is left out unless another shipped file (not a changelog) names it."""
     all_ = list(shippable(root))
-    named = any(p.name != "AGENTS.md" and b"AGENTS.md" in p.read_bytes() for p, _ in all_)
+    named = any(p.name not in ("AGENTS.md", "CHANGELOG.md") and b"AGENTS.md" in p.read_bytes() for p, _ in all_)
     return [(p, rel) for p, rel in all_ if named or p.name != "AGENTS.md"]
 
 def shippable(root):

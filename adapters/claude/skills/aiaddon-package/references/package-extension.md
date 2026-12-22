@@ -48,7 +48,7 @@ Wrong input (no dir, bad format, a missing value, an unknown option) is a usage 
 | Folders, at any depth | `.git`, `.github`, `__pycache__`, `node_modules`, `.venv`, `dist`, `prompts`, `evals`, `.claude`, `dev` (`prompts/` because the Prompt Builder file ships beside the package, never inside it) |
 | File extensions | `.plugin`, `.zip`, `.pyc` |
 | File names | `.DS_Store`, `IMPROVEMENTS.md` |
-| Project instructions | `AGENTS.md`, unless another shipped file names it (Grep the staged copy); when none does, delete it from the stage and leave it out of the fingerprint and name comparison |
+| Project instructions | `AGENTS.md`, unless another shipped file other than `CHANGELOG.md` names it (Grep the staged copy); when none does, delete it from the stage and leave it out of the fingerprint and name comparison |
 | Links | every symbolic link or junction (files and folders) |
 | Directory entries | not stored as entries; only files |
 

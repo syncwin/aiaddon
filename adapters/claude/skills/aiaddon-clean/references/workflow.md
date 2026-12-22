@@ -27,12 +27,12 @@ Open only the line ranges the report names. Decide per finding: identical, near,
 
 For a reference over the size limit (`S016`); it is a plan action, approved like any other.
 
-1. Keep a copy of the untouched file as `<before>`.
+1. Keep a copy of the untouched extension folder as `<before-dir>`.
 2. Move each section, heading and body verbatim, into its own file named for the heading (the owner confirms new names).
 3. The original path stays as an index: its intro plus one line per section (heading, when to read it, link).
 4. Rewrite anchors and relative links, inside the moved sections and in every file that pointed at them (Grep the old file name and each `#anchor`).
 5. Update manifests that list the file (`shared-files.json`, `plugin.json` paths).
-6. Prove nothing was lost with `prove.md` `<before> <after>`; list each rewritten link line as `reworded to ...`. Re-run the validator.
+6. Prove nothing was lost with `prove.md` `<before-dir> <after-dir>`; list each rewritten link line as `reworded to ...`. Re-run the validator.
 
 ## Proof
 
