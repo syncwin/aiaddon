@@ -467,6 +467,17 @@ with tempfile.TemporaryDirectory() as td:
     q3 = td / "fb-mod-mal"; shutil.copytree(q, q3); rt = q3 / "skills/ab-demo/SKILL.md"; rt.write_text(rt.read_text(encoding="utf-8").replace("`other-sync`", "`Sync`"), encoding="utf-8")
     r = RUN(V, q3); check("a malformed Module routes slug fails (P024)", r.returncode == 1 and "P024" in r.stdout and "malformed" in r.stdout, r.stdout[-300:])
 
+    # --- 0.5.0: synced copies are not S017 repeats; the packager leaves out an unreferenced AGENTS.md
+    q = td / "sh-s17"; shutil.copytree(p, q); body = "Always confirm the target folder with the user before writing any file into it.\n"
+    mk(q, "shared/note.md", body); mk(q, "skills/ab-demo/references/note.md", body); mk(q, "skills/ab-demo-build/references/note.md", body)
+    mk(q, ".claude-plugin/shared-files.json", json.dumps({"files": {"shared/note.md": ["skills/*/references/note.md"]}}))
+    r = RUN(V, q); check("S017 ignores copies synced from shared-files.json", "S017" not in r.stdout, r.stdout[-300:])
+    for label, ref, want in (("leaves out an unreferenced AGENTS.md", "", False), ("keeps an AGENTS.md a shipped file names", "\nRead AGENTS.md.\n", True)):
+        q = td / f"ag-{int(want)}"; shutil.copytree(p, q); mk(q, "AGENTS.md", "# Agents\n"); rt = q / "skills/ab-demo/SKILL.md"; rt.write_text(rt.read_text(encoding="utf-8") + ref, encoding="utf-8")
+        r = RUN(S / "aiaddon-package/scripts/package_extension.py", q, "--format", "plugin", "--out", td / f"ag-out{int(want)}")
+        z = list((td / f"ag-out{int(want)}").glob("*.plugin"))
+        check("packager " + label, bool(z) and ("AGENTS.md" in zipfile.ZipFile(z[0]).namelist()) == want, r.stdout[-300:])
+
 failed = [n for n, ok in results if not ok]
 print(f"\n{len(results) - len(failed)}/{len(results)} passed")
 sys.exit(1 if failed else 0)

@@ -48,6 +48,7 @@ Wrong input (no dir, bad format, a missing value, an unknown option) is a usage 
 | Folders, at any depth | `.git`, `.github`, `__pycache__`, `node_modules`, `.venv`, `dist`, `prompts`, `evals`, `.claude`, `dev` (`prompts/` because the Prompt Builder file ships beside the package, never inside it) |
 | File extensions | `.plugin`, `.zip`, `.pyc` |
 | File names | `.DS_Store`, `IMPROVEMENTS.md` |
+| Project instructions | `AGENTS.md`, unless another shipped file other than `CHANGELOG.md` names it (Grep the staged copy); when none does, delete it from the stage and leave it out of the fingerprint and name comparison |
 | Links | every symbolic link or junction (files and folders) |
 | Directory entries | not stored as entries; only files |
 
@@ -70,7 +71,7 @@ Always make a staged copy for zipping: a fresh temp folder `<tmp>/<slug>/` with 
 
 - Windows: `robocopy "<dir>" "<tmp>\<slug>" /E /XJ /XD .git .github __pycache__ node_modules .venv dist prompts evals .claude dev /XF .DS_Store IMPROVEMENTS.md *.plugin *.zip *.pyc` (exit codes 0 to 7 are success), then delete reparse points: `Get-ChildItem "<tmp>\<slug>" -Recurse -Force | Where-Object { $_.LinkType } | Remove-Item -Force`.- macOS/Linux: `cp -R "<dir>" "<tmp>/<slug>"`, then `find "<tmp>/<slug>" -type l -delete`, then remove excluded folders with `find "<tmp>/<slug>" -type d \( -name .git -o -name .github -o -name __pycache__ -o -name node_modules -o -name .venv -o -name dist -o -name prompts -o -name evals -o -name .claude -o -name dev \) -prune -exec rm -rf {} +` and excluded files with `find "<tmp>/<slug>" -type f \( -name .DS_Store -o -name IMPROVEMENTS.md -o -name '*.plugin' -o -name '*.zip' -o -name '*.pyc' \) -delete`.
 
-When the source is read-only, make the staged copy files writable.
+Then apply the `AGENTS.md` row of the exclusion rules to the staged copy. When the source is read-only, make the staged copy files writable.
 
 Note the evals read in Step 5 come from the real source folder, not from the staged copy, because `evals/` is excluded from the staged copy.
 
@@ -93,7 +94,7 @@ If require-evals is set and ok is no: stop with `Behavior tests: <note>. Run the
 
 ## Step 6: X014 and the public-safety scan (never skipped)
 
-1. X014: run the aiaddon-review validation recipe on the working folder and look for rule `X014` (a shell command names `/root/.claude`). If the validation recipe is not available, Grep the working folder for `/root/.claude` in hook, command and MCP JSON/shell text. Found: stop with `Refusing to package: X014 (a shell command names /root/.claude). Fix it; --skip-validate does not bypass this.`
+1. X014: run the aiaddon-review validation recipe on the working folder and look for rule `X014` (a shell command names `/root/.claude`). If the validation recipe is not available, Grep the working folder for `/root/.claude` and `~/.claude` in hook, command and MCP JSON/shell text. Found: stop with `Refusing to package: X014 (a shell command names /root/.claude). Fix it; --skip-validate does not bypass this.`
 2. Secret and private-data scan: run the aiaddon-review public-safety scan recipe on the real source folder including its git history. If the recipe is not available, stop with `Refusing to package: the public-safety scan cannot run (the aiaddon-review secret scan is not available).` Any finding: show it and stop with `Refusing to package: the secret and private-data scan found something (blocking). Fix it, rotate any real credential first, then package again; --skip-validate does not bypass this.`
 
 ## Step 7: reuse check (unless force)

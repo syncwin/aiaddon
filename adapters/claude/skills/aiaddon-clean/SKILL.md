@@ -7,7 +7,7 @@ license: MIT
 
 # AI Add-on Builder Cleaner
 
-Goal: a smaller, clearer extension where **no unique line is lost**. Scripts do the counting; a cheap model only reads what the scripts flag. Dry-run unless the operator approves a plan.
+Goal: a smaller, clearer extension where **no unique line is lost**. Scripts do the counting; a cheap model only reads what the scripts flag. Dry-run unless the operator approves a plan. Scope: extensions and, when the request names them, project instruction files (`CLAUDE.md`, `AGENTS.md`) and memory files, under the same steps and gate.
 
 **Recipes, not scripts:** every step below is a Markdown recipe in `references/` that you follow with the built-in tools (Read, Glob, Grep, Write, Edit) and standard OS or git commands only. Nothing here runs Python. Never put a `/root/.claude` or `~/.claude` path in a shell command.
 
@@ -17,6 +17,7 @@ Goal: a smaller, clearer extension where **no unique line is lost**. Scripts do 
 | No-loss check | `references/no-loss-check.md` |
 | Archive a file (move, never delete) | `references/archive.md` |
 | Keep-unique proof | `references/prove.md` |
+| Split an oversized reference | `references/workflow.md` (split by heading) |
 
 ## No-loss gate (non-negotiable)
 
@@ -40,7 +41,7 @@ Run the check by following `references/no-loss-check.md` with `--old OLD.md --ne
    Lists files, headings, normalized line hashes, exact duplicate paragraphs and near-duplicate paragraphs (5-word shingles, Jaccard 0.6).
 2. **Overlap map.** From `before.json` only: group findings by file pair (exact, near, shared headings). Read just the flagged paragraphs (line ranges), never whole folders. Classify each as: identical, near (differences listed), same topic in two places, or intentional repeat (keep, say why).
 3. **Plan with keep-unique proof.** `references/plan-template.md`. Every merge or removal lists, per affected paragraph, where each unique line lands (`file:line` in the surviving text). A line that exists nowhere else is unique and must survive.
-4. **HARD STOP.** Show the plan and wait for the operator's explicit yes. No file changes before it, none for anything not in the approved plan. Dry-run output is the default end of a run.
+4. **HARD STOP.** Show the plan and wait for the operator's explicit yes. No file changes before it, none for anything not in the approved plan. Show every real content cut to the owner (old text, where it lands or why it goes) and get approval one by one or as a named list; a yes to the plan alone does not approve a cut. Dry-run output is the default end of a run.
 5. **Smallest diffs.** Edit in place; replace a duplicate with a one-line pointer only when the plan says so. Files to remove go to the archive, never deleted:
    ```
    references/archive.md <root> <relative-file> --archive <archive-dir> [--apply]

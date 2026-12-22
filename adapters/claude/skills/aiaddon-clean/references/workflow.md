@@ -1,6 +1,6 @@
 # Cleaner workflow details
 
-Contents: what the scripts measure, thresholds, reading flagged text, applying, proof, limits.
+Contents: what the scripts measure, thresholds, reading flagged text, applying, split by heading, proof, limits.
 
 ## What the scripts measure
 
@@ -22,6 +22,17 @@ Open only the line ranges the report names. Decide per finding: identical, near,
 - Prefer a pointer ("see `references/x.md`") over deleting the only explanation; keep the surviving copy where it is loaded.
 - Moves follow `references/archive.md` (dry-run first, then `--apply`). It keeps the relative path, refuses paths outside the root and never overwrites.
 - Do not touch version fields or the changelog here; hand off to `aiaddon-maintain`.
+
+## Split an oversized reference by heading
+
+For a reference over the size limit (`S016`); it is a plan action, approved like any other.
+
+1. Keep a copy of the untouched extension folder as `<before-dir>`.
+2. Move each section, heading and body verbatim, into its own file named for the heading (the owner confirms new names).
+3. The original path stays as an index: its intro plus one line per section (heading, when to read it, link).
+4. Rewrite anchors and relative links, inside the moved sections and in every file that pointed at them (Grep the old file name and each `#anchor`).
+5. Update manifests that list the file (`shared-files.json`, `plugin.json` paths).
+6. Prove nothing was lost with `prove.md` `<before-dir> <after-dir>`; list each rewritten link line as `reworded to ...`. Re-run the validator.
 
 ## Proof
 

@@ -2,6 +2,8 @@
 
 Common first steps: work on a copy (unpack an attached `.plugin`/`.zip`, or copy an installed plugin, into a working folder; installed copies are read-only and replaced on update); read all files; run the validator for a baseline (`aiaddon:aiaddon-review`); snapshot the current version as the eval baseline; note the stable contract (skill names, invocation, `plugin.json` name).
 
+**Porting or merging extensions:** audit the result against every reference file of each source, read in full, not only headings. Evidence, one line per source file: `<file>: covered at <file:line>` or `not carried: <why>`.
+
 ## By target
 
 | Target | Do | Watch |

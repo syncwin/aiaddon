@@ -79,7 +79,7 @@ Sentence rule: take each skill and agent Markdown file; remove fenced code block
 
 | # | ID | Sev | What to check | Pattern or threshold | Message |
 |---|---|---|---|---|---|
-| 119 | `S017` | warn | the same sentence (12+ words) in two skill or agent files | exact equality after cleanup | `repeats a rule from <folder>/<file> ("<first 60 chars>..."): keep one home and point to it` (path: the second file) |
+| 119 | `S017` | warn | the same sentence (12+ words) in two skill or agent files | exact equality after cleanup; copies made from `.claude-plugin/shared-files.json` (identical to their source) or byte-identical to a file under `shared/` count as that one source | `repeats a rule from <folder>/<file> ("<first 60 chars>..."): keep one home and point to it` (path: the second file) |
 | 120 | `S018` | warn | a sentence equals one in a rules file (only when rules input is set) | same cleanup | `repeats a project instruction from <rules file name> ("<first 60 chars>..."): keep it in one place` |
 | 121 | `S019` | warn | the router never names a skill (only when there are 2 or more skills and the router exists at `skills/<plugin name>/SKILL.md`) | the skill name must appear in the router `SKILL.md` or `references/*.md` as a whole word: `(?<![\w-])<name>(?![\w-])` | `the router never names '<skill>': it runs only when its own description happens to match; add it to the routing table` |
 | 122 | `A006` | warn | no skill mentions an agent (same conditions; `agents/` folder exists) | the agent name (frontmatter `name`, else file stem) as a whole word in the combined text of all `.md` files under `skills/` | `no skill names agent '<name>': say which step uses it` |
@@ -151,7 +151,7 @@ Needs a plugin name. Prefix `pre` is `<name>-`.
 | 145 | `P020` | error | with more than one skill, a skill other than the router lacks the prefix | `startswith(pre)` | `skill '<skill>' must be prefixed '<pre>' (every skill except the router)` |
 | 146 | `P021` | error | an agent (`agents/**/*.md`, name from frontmatter else file stem) lacks the prefix | `startswith(pre)` | `agent '<name>' must be prefixed '<pre>'` |
 | 147 | `P022` | error | a command (`commands/**/*.md`) file stem lacks the prefix and is not the plugin name | `startswith(pre)` or equals `<name>` | `command '<stem>' must be prefixed '<pre>'` |
-| 148 | `P023` | error | a skill, agent or command name ends in a role noun (skip the router itself) | strip the prefix, then apply the role noun rules in section 3 | `'<name>' ends in the role noun '<noun>': name it for the action (-review, not -reviewer; -plan, not -planner)` |
+| 148 | `P023` | error (warn for a listed legacy name) | a skill, agent or command name ends in a role noun (skip the router itself); a name listed in `.public-safety-allow` as `P023:<path-glob>:<name>` is only a warning, so new names stay an error | strip the prefix, then apply the role noun rules in section 3 | `'<name>' ends in the role noun '<noun>': name it for the action (-review, not -reviewer; -plan, not -planner)`; listed: `'<name>' ends in the role noun '<noun>' (allowed by .public-safety-allow; new names must use the action style)` |
 
 ### 5.18 Public safety (rows 149 to 159)
 

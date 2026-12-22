@@ -136,7 +136,7 @@ def check_skill(sdir, opts, plugin_files):
         if len(d) + len(fm.get("when_to_use", "")) > 1536: add("warn", "S005", sm, "description+when_to_use >1536 chars: truncated in listing")
         if not re.search(r"\b(use|when|whenever|trigger)", d, re.I): add("warn", "S005", sm, "description lacks a 'when to use' cue")
         if len(d) > 300: add("info", "S021", sm, f"description {len(d)} chars (>300): consider shortening if the listing drops it; trigger phrases make a skill fire, so keep them and move other detail into the body")
-        if not re.search(r"\buse\b[^.]{0,25}\b(when|for|whenever)\b", d[:120], re.I): add("warn", "S022", sm, "description should lead with the trigger: put 'Use when...' (or 'Use for...', 'Use whenever...') in the first 120 chars")
+        if not re.search(r"\buse\b[^.]{0,25}\b(when|for|whenever)\b", d[:120], re.I): add("warn", "S022", sm, "description should lead with the trigger: put 'Use when...' (or 'Use for...', 'Use whenever...') in the first 120 chars; after rewording a description, re-run the trigger check")
     extra = set(fm) - UPLOAD_KEYS
     if extra:
         sev = "error" if opts["target"] == "upload" else "info"
@@ -565,13 +565,26 @@ def sentences(text):
         s = re.sub(r"\s+", " ", re.sub(r"[`*_>#|\[\]()]", "", raw)).strip(" -:").lower()
         if len(s.split()) >= 12: yield s
 
-def check_overlap(files, rules):
+def shared_sources(root, files):
+    """{copy: source} for synced copies (shared-files.json targets, or byte-identical to a file under shared/): not repeats."""
+    same = {p.read_bytes(): p for p in (root / "shared").rglob("*") if p.is_file()}
+    keys = {f: same[f.read_bytes()] for f in files if f.is_file() and f.read_bytes() in same}
+    if (root / ".claude-plugin" / "shared-files.json").exists():
+        try:
+            sys.dont_write_bytecode = True
+            sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "aiaddon-maintain" / "scripts"))
+            from sync_shared import plan
+            keys.update({root / dst: root / src for src, dst, state in plan(root) if state == "same"})
+        except (ImportError, ValueError, OSError, AttributeError): pass  # F001 reports a broken config
+    return keys
+
+def check_overlap(root, files, rules):
     """S017: the same rule in two skill/agent files. S018: a rule that repeats project instructions (--rules)."""
-    where = {}
+    where, src = {}, shared_sources(root, files)
     for f in files:
         for s in set(sentences(read(f) or "")): where.setdefault(s, []).append(f)
     for s, fs in where.items():
-        if len(fs) > 1: add("warn", "S017", fs[1], f"repeats a rule from {fs[0].parent.name}/{fs[0].name} (\"{s[:60]}...\"): keep one home and point to it")
+        if len({src.get(f, f) for f in fs}) > 1: add("warn", "S017", fs[1], f"repeats a rule from {fs[0].parent.name}/{fs[0].name} (\"{s[:60]}...\"): keep one home and point to it")
     for rf in rules:
         rs = set(sentences(read(Path(rf)) or ""))
         for s, fs in where.items():
@@ -856,7 +869,7 @@ def check_plugin(root, opts):
     check_supply_chain(root, m, name, opts["target"])
     scan_outside_skills(root)
     skill_md = [p for p in md_files if p.relative_to(root).parts[0] in ("skills", "agents")]
-    check_overlap(skill_md, opts["rules"])
+    check_overlap(root, skill_md, opts["rules"])
     check_routing(root, name, sdirs, skill_md)
     if pj.exists(): check_naming(root, name, sdirs); check_router(root, name, sdirs)  # standards apply to a real manifest, not a folder-name fallback
     check_shared(root)
