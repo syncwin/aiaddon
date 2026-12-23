@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 0.6.2: Small fixes (2026-12-24)
+
+**Changed**
+- Maintainer guide (AGENTS.md): model roles are chosen per task from those available and confirmed by the user; no fixed model names.
+
+**Fixed**
+- The version bump updates the README version badge (the line that starts with **Version**) when it holds a stale value. History notes, changelog lines and other products' versions are never changed.
+
 ## 0.6.1: Workflow-first plugins and decided rules
 
 First release of this work; 0.6.0 was merged but not released, because an old tag already uses that number.

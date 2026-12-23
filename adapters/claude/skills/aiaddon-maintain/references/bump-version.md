@@ -40,8 +40,10 @@ Next version from the current one `a.b.c` (the first three numbers; text after t
 ## Find what to update
 | Mode | Current version | Files whose version moves (only when new differs from old) |
 |---|---|---|
-| Plugin (`.claude-plugin/plugin.json` exists) | `version` in plugin.json, default `0.0.1` | plugin.json `version`; `metadata.version` in plugin.json when `metadata` is an object that has a `version` key; in `.claude-plugin/marketplace.json`, every entry of `plugins` whose `name` equals the plugin name and that has a `version` key; every `skills/*/SKILL.md` (sorted); every `agents/*.md` (sorted); the README line `**Version** <old>` (replace every occurrence with `**Version** <new>`). |
+| Plugin (`.claude-plugin/plugin.json` exists) | `version` in plugin.json, default `0.0.1` | plugin.json `version`; `metadata.version` in plugin.json when `metadata` is an object that has a `version` key; in `.claude-plugin/marketplace.json`, every entry of `plugins` whose `name` equals the plugin name and that has a `version` key; every `skills/*/SKILL.md` (sorted); every `agents/*.md` (sorted); the README badge: each line that starts with `**Version**` (the README's own current-version statement; replace the value on each with `<new>`). Its value is replaced whatever it holds, so a stale value older than the current version is corrected too. |
 | Single skill (`SKILL.md` in the folder) | the first indented line `  version: <value>` (quotes allowed) in SKILL.md, default `0.0.1` | that SKILL.md; the README as above. |
+
+README badge: only a line that starts with `**Version**` counts. Never changed: changelog lines, history or status notes that mention a version (for example `Version 1.2.0 passed the checks.`), and versions of other products, even inside the README. The maintainer script `dev/aiaddon-maintain/scripts/bump_version.py` follows the same rule.
 
 Version field in a markdown file: the first line that is only whitespace, `version:`, optional quote, the OLD version, the same quote, nothing else (an indented line, so it sits under `metadata:`). Replace the old version by the new, keeping the quotes. Do not touch a line that does not match exactly.
 
