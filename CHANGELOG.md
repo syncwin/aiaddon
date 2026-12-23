@@ -2,7 +2,9 @@
 
 Newest first.
 
-## 0.6.0: Workflow-first plugins and decided rules
+## 0.6.1: Workflow-first plugins and decided rules
+
+First release of this work; 0.6.0 was merged but not released, because an old tag already uses that number.
 
 **Added**
 - Planner: skills are workflow steps; each app, platform or product a plugin covers is a how-to file in the skill that uses it (`Domain variants`), found through an index of trigger words. Includes what each file holds and a safe path when an app has no file yet.
