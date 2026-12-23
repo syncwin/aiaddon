@@ -31,7 +31,7 @@ Compose with these parts (one blank line between sections):
 
 ## Install
 
-Cowork or claude.ai: upload the `.plugin` file as a custom plugin. Claude Code: add the marketplace or folder that holds this plugin, then install `<slug>`. Start it with `/<slug>` and describe what you need. Full steps for every app, and how to undo them, come in the install guide the packager writes next to the package.
+Cowork or claude.ai: upload the `.plugin` file as a custom plugin. Claude Code: add the marketplace or folder that holds this plugin, then install `<slug>`. Start it with `/<slug>` and describe what you need. Full steps for every app, and how to undo them, come in the install guide packaging writes next to the package.
 
 <connectors section, when Composio is on>
 <guardrail section, when the guardrail is on>
