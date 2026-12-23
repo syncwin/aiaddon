@@ -9,7 +9,7 @@ Follow `references/no-loss-check.md` (inputs `--old FILE --new FILE [--threshold
 - Downgrades: strong words (must, never, always, only, hook, ...) fewer than before, weaker words (should, may, guidance, ...) more than before, dropped capitalised MUST/NEVER/ALWAYS, fewer examples, missing numbers, tools, paths or URLs.
 - `--sxs`: two-column old/new markdown, aligned by line. `--pairs`: each old clause beside its closest new clause with a verdict line, for the reviewer.
 
-## Reviewer brief (fresh context, read-only)
+## Review brief (fresh context, read-only)
 "Read each OLD/NEW pair. Verdict per item: identical meaning / weaker / lost nuance / changed scope. For anything else quote the exact old phrase at risk. Do not edit." Report counts per verdict. A flagged item stays blocked until restored or the user approves it.
 
 ## Report table

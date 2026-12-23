@@ -16,7 +16,7 @@ Anything other than exactly two paths: stop and ask.
 ## Rules
 | Rule | Detail |
 |---|---|
-| Ignored files | Any file with a path part equal to `.git`, `.github`, `__pycache__`, `node_modules`, `.venv` or `dist`; any file named `.DS_Store`; any file ending `.pyc`, `.plugin` or `.zip`. (Packaging junk, as the packager ignores it.) |
+| Ignored files | Any file with a path part equal to `.git`, `.github`, `__pycache__`, `node_modules`, `.venv` or `dist`; any file named `.DS_Store`; any file ending `.pyc`, `.plugin` or `.zip`. (Packaging junk, as packaging ignores it.) |
 | Folder input | Every regular file under it (links skipped), path relative to the folder, forward slashes. |
 | Package input | A `.plugin` or `.zip` file is a zip. Unpack it to a scratch folder with a standard command (`tar -xf <file> -C <scratch>` works on Windows and macOS; or `Expand-Archive` in PowerShell, `unzip` in bash). If the zip has a single top-level folder and every entry is inside it, and no entry starts with `.claude-plugin/`, ignore that top folder name (compare paths below it). |
 | Same file | Same relative path and identical bytes. Compare with one standard command per pair: `git diff --no-index --quiet <oldfile> <newfile>` (exit 0 = identical), or compare `Get-FileHash -Algorithm SHA256` (PowerShell) / `sha256sum` (bash) values. |

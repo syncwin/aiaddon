@@ -8,7 +8,7 @@ Every extension this plugin builds or updates ships one companion prompt: a JSON
 
 ## 1. When
 
-- **Always.** New build: the planner settles the form fields in the plan; the developer writes the spec; the packager creates or checks the file on every package. Update: refresh the prompt when skills, stages, or inputs change.
+- **Always.** New build: the plan stage settles the form fields in the plan; the build stage writes the spec; the package stage creates or checks the file on every package. Update: refresh the prompt when skills, stages, or inputs change.
 - Hand it over with the package: the file sits next to the `.plugin`/`.zip`, plus one line on how to import it (Prompt Builder > Settings > Import, choose the `.json`).
 
 ## 2. File and format
@@ -48,8 +48,8 @@ Every extension this plugin builds or updates ships one companion prompt: a JSON
 
 ## 5. Tooling
 
-The recipe `aiaddon-package/references/companion-prompt.md` (inputs: `<extension-dir>`, optional spec, out folder, force) writes a default prompt (task, stage when there are several role skills, files, details) or one from a spec (`{"title"?, "description"?, "content", "variables"}`), checks it, and copies it to `--out`. The recipe's check step checks any Prompt Builder JSON. The package-extension recipe runs it on every package; the validator reports `C000` (no prompt yet, or the checker is missing; info), `C001` (unreadable JSON), `C002` (error), `C003` (warning), and `C004` when the prompt never names the extension's slash command.
+The recipe `aiaddon-package/references/companion-prompt.md` (inputs: `<extension-dir>`, optional spec, out folder, force) writes a default prompt (task, stage when there are several stage skills, files, details) or one from a spec (`{"title"?, "description"?, "content", "variables"}`), checks it, and copies it to `--out`. The recipe's check step checks any Prompt Builder JSON. The package-extension recipe runs it on every package; the validator reports `C000` (no prompt yet, or the checker is missing; info), `C001` (unreadable JSON), `C002` (error), `C003` (warning), and `C004` when the prompt never names the extension's slash command.
 
 ## 6. Markdown form
 
-The same prompt also ships as raw Markdown, `<Name> v<version> prompt.md` (ASCII only, `<prompt>` and `<fields>` XML tags, {{variables}} kept), generated from the JSON by the companion-prompt recipe (formats md, json or both, default both; it can also convert any Prompt Builder JSON to Markdown). The JSON in `prompts/` stays the single source. The packager asks the user once which form they want; see `aiaddon-package/references/prompt-builder.md`.
+The same prompt also ships as raw Markdown, `<Name> v<version> prompt.md` (ASCII only, `<prompt>` and `<fields>` XML tags, {{variables}} kept), generated from the JSON by the companion-prompt recipe (formats md, json or both, default both; it can also convert any Prompt Builder JSON to Markdown). The JSON in `prompts/` stays the single source. The package stage asks the user once which form they want; see `aiaddon-package/references/prompt-builder.md`.

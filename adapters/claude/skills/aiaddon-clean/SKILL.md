@@ -5,7 +5,7 @@ description: >
 license: MIT
 ---
 
-# AI Add-on Builder Cleaner
+# AI Add-on Builder: Clean
 
 Goal: a smaller, clearer extension where **no unique line is lost**. Scripts do the counting; a cheap model only reads what the scripts flag. Dry-run unless the operator approves a plan. Scope: extensions and, when the request names them, project instruction files (`CLAUDE.md`, `AGENTS.md`) and memory files, under the same steps and gate.
 

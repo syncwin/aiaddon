@@ -89,12 +89,12 @@ def main(argv):
     if a["prefix"] not in ("", "none", a["slug"]): print(f"--prefix must equal the plugin slug '{a['slug']}' (naming standard: every skill except the router is prefixed with the plugin name)"); return 2
     slugish = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
     bad = [r for r in roles if not slugish.match(r)] + ([prefix] if prefix and not slugish.match(prefix) else [])
-    if bad: print(f"role and prefix names must be lowercase letters, digits, and hyphens: {', '.join(bad)}"); return 2
+    if bad: print(f"action and prefix names must be lowercase letters, digits, and hyphens: {', '.join(bad)}"); return 2
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "aiaddon-review" / "scripts")); from validate_extension import role_noun
     except Exception: role_noun = lambda s: ""
     nouns = [f"{r} ({role_noun(r)})" for r in roles if role_noun(r)]
-    if nouns: print(f"role names must be skill or action style (review, build, plan), not role nouns: {', '.join(nouns)}"); return 2
+    if nouns: print(f"--roles entries must be action style (review, build, plan), not role nouns: {', '.join(nouns)}"); return 2
     if any(re.search(r"[\x00-\x1f\x7f]", str(a[k])) for k in ("display", "description", "author", "company", "email", "url")):
         print("display, description, author, company, email, and url must be single-line text"); return 2
     if a["url"] and not a["url"].startswith("https://"): print("--url must start with https://"); return 2
@@ -109,7 +109,7 @@ def main(argv):
     if a["company"] and author: manifest["author"]["company"] = a["company"]
     (root / ".claude-plugin" / "plugin.json").write_text(json.dumps(manifest, indent=2) + "\n")
     rtable = "\n".join(f"| `{nm(r)}` | {r.title()} |" for r in roles) or "| (none yet) | |"
-    titles = {a["slug"]: a["display"], **{nm(r): f"{a['display']} {r.title()}" for r in roles}}
+    titles = {a["slug"]: a["display"], **{nm(r): f"{a['display']}: {r.title()}" for r in roles}}
     table = "".join(f"| {i} | {r}; {r} this | `{nm(r)}` | (none) |\n" for i, r in enumerate(roles, 1))
     options = ", ".join(f"({chr(97 + i)}) {r}" for i, r in enumerate(roles))
     routing = (f"\n## Routing table\n\nFirst matching row wins; phrases match as whole words. Put the most specific row first. Replace the starter phrases with the real ones from the plan.\n\n| Order | Trigger phrases | Skill | Then |\n|---|---|---|---|\n{table}"
@@ -119,8 +119,8 @@ def main(argv):
     skills = {a["slug"]: (f"{desc} Entry point and router: use whenever the user asks for anything this plugin covers. Routes to the skill that owns the task.",
               f"# {a['display']}\n\nRouter only. Detect context, pick the skill, hand off.\n\n| Task | Skill |\n|---|---|\n" + "\n".join(f"| {r} | `{nm(r)}` |" for r in roles) + "\n" + routing + "\nFinish with the scratchpad (`references/scratchpad.md`).\n")}
     for r in roles:
-        skills[nm(r)] = (f"{r.title()} role for {a['display']}. Use when the task needs the {r} stage.",
-              f"# {a['display']} {r.title()}\n\nSteps for the {r} role go here as numbered rules.\n\nFinish with the scratchpad (`{a['slug']}/references/scratchpad.md`).\n")
+        skills[nm(r)] = (f"{r.title()} step for {a['display']}. Use when the task needs the {r} stage.",
+              f"# {a['display']}: {r.title()}\n\nSteps for the {r} stage go here as numbered rules.\n\nFinish with the scratchpad (`{a['slug']}/references/scratchpad.md`).\n")
     for n, (d, body) in skills.items():
         p = root / "skills" / n; p.mkdir(parents=True)
         (p / "SKILL.md").write_text(frontmatter(n, d, a, titles[n]) + body)
@@ -153,8 +153,8 @@ def main(argv):
     who = " · ".join(x for x in (f"**Author** {a['author']}" if a["author"] else "", f"**Company** {a['company']}" if a["company"] else "") if x)
     slug_t = re.sub(r"[^a-z0-9]+", "-", a["display"].lower()).strip("-")
     (root / "README.md").write_text(f"# {a['display']}\n\n{desc}\n\n**Version** 0.0.1 · {who}{contact} · **License** {a['license']}\n\n"
-        f"## Skills\n\n| Skill | Role |\n|---|---|\n| `{a['slug']}` | Router |\n{rtable}\n\n"
-        f"## Install\n\nCowork or claude.ai: upload the `.plugin` file as a custom plugin. Claude Code: add the marketplace or folder that holds this plugin, then install `{a['slug']}`. Start it with `/{a['slug']}` and describe what you need. Full steps for every app, and how to undo them, come in the install guide the packager writes next to the package.\n\n"
+        f"## Skills\n\n| Skill | Does |\n|---|---|\n| `{a['slug']}` | Router |\n{rtable}\n\n"
+        f"## Install\n\nCowork or claude.ai: upload the `.plugin` file as a custom plugin. Claude Code: add the marketplace or folder that holds this plugin, then install `{a['slug']}`. Start it with `/{a['slug']}` and describe what you need. Full steps for every app, and how to undo them, come in the install guide packaging writes next to the package.\n\n"
         f"{ctable}\n## Companion prompt\n\n`prompts/{slug_t}.json` is a ready-made form for Prompt Builder. It is delivered next to the package, never inside it. Import it there, fill in the fields, and send it to Claude to start this plugin without typing the request from scratch.\n\n"
         f"## What it runs, reads, and sends\n\nList every script, connector, and outside service here before you share this plugin.\n\n"
         f"Before a directory submission, add a square listing icon (PNG or JPEG, 512 to 2048 px) named icon in the .claude-plugin folder.\n")

@@ -5,7 +5,7 @@ description: >
 license: MIT
 ---
 
-# AI Add-on Builder Reviewer
+# AI Add-on Builder: Review
 
 ## Run
 
@@ -13,7 +13,7 @@ license: MIT
    Deterministic checks: manifest, paths, router = plugin slug, skill/agent frontmatter, portable keys, descriptions, size limits (`S016`), distribution rules (`S008`, `S021` (advisory), `S022`, `S023`, `H008`), references, hooks, connectors (`M002` to `M009`, aligned with `claude plugin validate`), `userConfig` (`P018`), secrets anywhere in the plugin (`X001`, `X003`, `X004`), text aimed at the model hidden in skills or agents (`X005`, local injection screen), placeholders, repeated rules (`S017`, `S018`), unrouted skills and unused agents (`S019`, `A006`), drifted shared files (`F001`), missing behavior tests (`E004`), a scratchpad with no request ledger (`S020`), license, changelog, marketplace entry, plugin-name reservations (`P016`), directory listing fields (`P017`), companion prompt (`C000` to `C004`).
    Naming standard (`P019` router = plugin name, `P020` skills, `P021` agents, `P022` commands prefixed `<plugin>-`, `P023` no role nouns), router standard (`P024` routed slug is not a skill, `P025` skill unreachable from the router table, `P026` router standard text missing, `P027` router eval routes wrong, `P028` no routing table or no router evals), and public safety (`X008` secrets or private data in the files git would publish, `X009` `.gitignore` preset, `X010` `PUBLIC-SAFETY.md`, `X011` `.env.example`, `X012` git history, `X013` built packages).
    Pass the connectors the session already has to `--known-connectors` (names and URLs from the tool list or `claude mcp list`), and the project's instruction files to `--rules`.
-2. Self-check the tooling after any change to the tooling or recipes: follow `references/selftest.md` (180 checks).
+2. Self-check the tooling after any change to the tooling or recipes: follow `references/selftest.md` (193 checks).
 3. If the Claude Code CLI exists: `claude plugin validate <dir>` (authoritative for manifests; add `--strict` in CI).
 4. Judgment checks the script can't make (below).
 5. Reuse results for files unchanged since the last run (`--cache`).
@@ -31,11 +31,13 @@ license: MIT
 - **Triggering:** descriptions state what + when with realistic user phrasings; paired or sibling skills don't overlap; router covers the full surface without duplicating skill logic. Spot-check with a few should/shouldn't-trigger prompts (`aiaddon-build/references/testing.md`).
 - **Content:** every line changes behavior; no build-log text; one canonical home per fact (run the de-duplication check unless it already ran this session); new text or skills carry the reuse evidence line (standards §5b).
 - **Shipped, not only dev:** a behaviour changed in `dev/` or other maintainer tooling is also in the shipped recipe, and a fix counts as done only when the shipped plugin has it. Evidence line per fix: `shipped: <file:line>`.
-- **Standards** (`aiaddon/references/standards.md`): Title Case visible names, role slugs, acronym applied correctly, author/company present, `displayName` kept, credits present, no copied third-party text, lean (nothing unrequested).
+- **Standards** (`aiaddon/references/standards.md`): Title Case visible names, action slugs and titles (no role names), acronym applied correctly, author/company present, `displayName` kept, credits present, no copied third-party text, lean (nothing unrequested).
 - **Security (blocking: Critical or Important, never a note):** audit hooks, scripts and MCP configs against `aiaddon/references/standards.md` §5c: command injection and shell/`eval` use, unquoted `${CLAUDE_PLUGIN_ROOT}`, path traversal, secrets, undeclared network calls, wrong failure mode (a guard that fails open, or a nag hook that blocks), unconfirmed destructive writes, least-privilege agent tools, connector output treated as data. Any such finding fails the review until fixed.
 - **Script paths (E9/E10, blocking):** for every plugin you audit, any shell command or script invocation in SKILL.md, commands, agents or hooks naming `/root/.claude` or `~/.claude` is an Error (`X014`; SKILL.md, references, commands, agents and hooks are scanned). Skills must copy scripts once per session into the working folder (for example `./tools/`) and run them from there. the validate-extension recipe checks it (`references/validate-extension.md`); `aiaddon-package` refuses to package while `X014` exists.
 - **Public safety (blocking, enforced even if the user never asks):** classification, `.gitignore` preset, `PUBLIC-SAFETY.md`, `.env.example`, no private value anywhere in tree, history or packages; the plan carried the public/private split and the threat model line (`aiaddon-review/references/public-safety.md`).
 - **Naming and router standard (blocking):** the names and the router follow `aiaddon/references/standards.md` section 1 (`P019` to `P028`), and the route-check recipe (`references/route-check.md`) passes on the router evals.
+- **Decided rules (blocking):** take the plan's list of decided rules (with sources) and check each one against the result; one miss means not ready. No list in the plan is itself a finding.
+- **Workflow-first (blocking):** skills are workflow steps; several apps, platforms or products share one skill per step, with one how-to file each in that skill's `references/`, listed in its `Domain variants` table; the index and the files match and each row has a router case (`references/route-check.md`). An exception needs a written reason.
 - **Enforcement:** required stages are routed and gated, each skill states what it depends on (standards §5d).
 - **Shared foundation** present in generated extensions (scratchpad step with the request ledger, efficiency ladder, lean rule).
 - **Companion prompt:** present; its slash command matches the router or stage it claims; fields are the few the extension needs; no private data (`aiaddon/references/companion-prompt.md`).

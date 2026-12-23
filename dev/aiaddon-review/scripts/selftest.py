@@ -55,10 +55,10 @@ with tempfile.TemporaryDirectory() as td:
     try:
         os.symlink("/etc/hostname", q / "leak.md"); r = RUN(S / "aiaddon-package/scripts/package_extension.py", q, "--format", "zip", "--out", td / "o2")
         names = zipfile.ZipFile(next((td / "o2").glob("*.zip"))).namelist()
-        check("packager skips symlinks", r.returncode == 0 and not any(n.endswith("leak.md") for n in names), str(names))
-    except OSError: check("packager skips symlinks (symlinks unsupported here, skipped)", True)
+        check("package step skips symlinks", r.returncode == 0 and not any(n.endswith("leak.md") for n in names), str(names))
+    except OSError: check("package step skips symlinks (symlinks unsupported here, skipped)", True)
     q = td / "nover"; shutil.copytree(p, q); m = json.loads((q / ".claude-plugin/plugin.json").read_text()); m.pop("version"); (q / ".claude-plugin/plugin.json").write_text(json.dumps(m))
-    r = RUN(S / "aiaddon-package/scripts/package_extension.py", q, "--format", "zip", "--skip-validate", "--out", td / "o3"); check("packager defaults missing version", r.returncode == 0 and any("v0.0.1" in x.name for x in (td / "o3").glob("*.zip")), r.stdout + r.stderr)
+    r = RUN(S / "aiaddon-package/scripts/package_extension.py", q, "--format", "zip", "--skip-validate", "--out", td / "o3"); check("package step defaults missing version", r.returncode == 0 and any("v0.0.1" in x.name for x in (td / "o3").glob("*.zip")), r.stdout + r.stderr)
     r = RUN(S / "aiaddon-review/scripts/simulate.py", p, "install"); check("simulator: install", r.returncode == 0 and "Router skill = plugin name | yes" in r.stdout, r.stdout[-400:])
     r = RUN(S / "aiaddon-review/scripts/simulate.py", PLUGIN, "triggers"); check("simulator: builder triggers", r.returncode == 0, r.stdout[-400:])
     r = RUN(S / "aiaddon-review/scripts/simulate.py", PLUGIN, "install"); check("simulator: builder install", r.returncode == 0, r.stdout[-400:])
@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as td:
     # E10: /root/.claude in a shell command is an error; the packager refuses; a working-folder copy passes
     q = mk("e10-bad", {}); skm = sorted(q.glob("skills/*/SKILL.md"))[0]; skm.write_text(skm.read_text() + "\n```bash\npython /root/.claude/plugins/x/scripts/run.py\n```\n")
     r = RUN(V, q); check("E10 flags /root/.claude in a shell command", r.returncode == 1 and "X014" in r.stdout, r.stdout[-300:])
-    r = RUN(S / "aiaddon-package/scripts/package_extension.py", q, "--format", "zip", "--skip-validate", "--out", td / "o-e10"); check("E10 packager refuses while X014 exists", r.returncode == 1 and "X014" in r.stdout, r.stdout[-300:])
+    r = RUN(S / "aiaddon-package/scripts/package_extension.py", q, "--format", "zip", "--skip-validate", "--out", td / "o-e10"); check("E10 package step refuses while X014 exists", r.returncode == 1 and "X014" in r.stdout, r.stdout[-300:])
     q = mk("e10-ok", {}); skm = sorted(q.glob("skills/*/SKILL.md"))[0]; skm.write_text(skm.read_text() + "\n```bash\ncp -r skills/x/scripts ./tools && python ./tools/run.py\n```\n")
     r = RUN(V, q); check("E10 passes a working-folder copy", r.returncode == 0 and "X014" not in r.stdout, r.stdout[-300:])
     q = mk("x014-home", {}); skm = sorted(q.glob("skills/*/SKILL.md"))[0]; skm.write_text(skm.read_text() + "\n```bash\ncp ~/" + ".claude/x/run.py ./tools/\n```\n")
@@ -82,13 +82,13 @@ with tempfile.TemporaryDirectory() as td:
     CL = S / "aiaddon-clean/scripts"; fx = S.parent / "evals/clean-duplicate-plugin/fixture/dupe-helper"
     r = RUN("-B", CL / "inventory.py", fx, "--out", td / "inv.json")
     inv = json.loads((td / "inv.json").read_text()) if r.returncode == 0 else {}
-    check("cleaner inventory finds the duplicated paragraph", r.returncode == 0 and inv.get("totals", {}).get("exact_duplicate_paragraphs") == 1, r.stdout + r.stderr)
+    check("clean step inventory finds the duplicated paragraph", r.returncode == 0 and inv.get("totals", {}).get("exact_duplicate_paragraphs") == 1, r.stdout + r.stderr)
     good = td / "cl-good"; shutil.copytree(fx, good); gf = good / "skills/filing/SKILL.md"
     para = [l for l in gf.read_text().split("\n") if l.startswith("Invoice details captured")][0]; gf.write_text(gf.read_text().replace(para + "\n\n", ""))
-    r = RUN("-B", CL / "prove.py", fx, good); check("cleaner proof passes when the unique line survives", r.returncode == 0 and "PASS" in r.stdout, r.stdout)
+    r = RUN("-B", CL / "prove.py", fx, good); check("clean step proof passes when the unique line survives", r.returncode == 0 and "PASS" in r.stdout, r.stdout)
     bad = td / "cl-bad"; shutil.copytree(good, bad); bf = bad / "skills/filing/SKILL.md"; bf.write_text(bf.read_text().replace("Always ask for the invoice number before filing.\n", ""))
-    r = RUN("-B", CL / "prove.py", fx, bad); check("cleaner proof fails when a unique line is lost", r.returncode == 1 and "LOST" in r.stdout and "invoice number" in r.stdout, r.stdout)
-    r = RUN("-B", CL / "archive.py", good, "skills/filing/SKILL.md", "--archive", td / "cl-arch"); check("cleaner archive is a dry-run by default", r.returncode == 0 and gf.exists() and not (td / "cl-arch").exists(), r.stdout)
+    r = RUN("-B", CL / "prove.py", fx, bad); check("clean step proof fails when a unique line is lost", r.returncode == 1 and "LOST" in r.stdout and "invoice number" in r.stdout, r.stdout)
+    r = RUN("-B", CL / "archive.py", good, "skills/filing/SKILL.md", "--archive", td / "cl-arch"); check("clean step archive is a dry-run by default", r.returncode == 0 and gf.exists() and not (td / "cl-arch").exists(), r.stdout)
     # aiaddon-clean no-loss gate: lossy fixture (dropped clause, must->should) exits 1; identical text exits 0
     NL = CL / "no_loss_check.py"; nf = CL / "fixtures"
     r = RUN("-B", NL, "--old", nf / "old.md", "--new", nf / "new_lossy.md"); check("no-loss gate fails dropped clause and must->should", r.returncode == 1 and "CLAUSE FLAG" in r.stdout and "DOWNGRADE" in r.stdout, r.stdout)
@@ -171,11 +171,11 @@ with tempfile.TemporaryDirectory() as td:
         ext = ".plugin" if fmt == "plugin" else ".zip"
         f = td / "out" / f"AB Demo v0.0.1{ext}"
         check(f"package {fmt}", r.returncode == 0 and f.exists(), r.stdout + r.stderr)
-        if fmt == "plugin": check("packager copies companion prompt beside the package", (td / "out" / "ab-demo.json").exists())
+        if fmt == "plugin": check("package step copies companion prompt beside the package", (td / "out" / "ab-demo.json").exists())
         if fmt == "plugin":
             mdf = td / "out" / "AB Demo v0.0.1 prompt.md"
             mt = mdf.read_text(encoding="utf-8") if mdf.exists() else ""
-            check("packager writes the Markdown companion prompt from the same source", "<prompt>" in mt and "{{task}}" in mt and all(ord(c) < 128 for c in mt) and "<fields>" in mt, mt[:200])
+            check("package step writes the Markdown companion prompt from the same source", "<prompt>" in mt and "{{task}}" in mt and all(ord(c) < 128 for c in mt) and "<fields>" in mt, mt[:200])
             check("install guide mentions the prompt files", "prompt.md" in (td / "out" / "AB Demo v0.0.1 install.md").read_text(encoding="utf-8"))
             r = RUN(S / "aiaddon-package/scripts/package_extension.py", p, "--format", "zip", "--out", td / "out-md", "--prompts", "md")
             check("--prompts md ships only the Markdown file", r.returncode == 0 and (td / "out-md" / "AB Demo v0.0.1 prompt.md").exists() and not (td / "out-md" / "ab-demo.json").exists(), r.stdout[-300:] + r.stderr[-200:])
@@ -252,7 +252,7 @@ with tempfile.TemporaryDirectory() as td:
     r = RUN(S / "aiaddon-package/scripts/install_guide.py", p, "--repo", "o/r"); check("install guide covers every app and how to undo", r.returncode == 0 and all(x in r.stdout for x in ("Customize", "Code tab", "claude plugin install", "Undo", "Connect")), r.stdout[-300:])
     PK = S / "aiaddon-package/scripts/package_extension.py"
     r1 = RUN(PK, p, "--format", "plugin", "--out", td / "o4"); r2 = RUN(PK, p, "--format", "plugin", "--out", td / "o4")
-    check("packager reuses an unchanged package and writes the install guide", r1.returncode == 0 and "reused" in r2.stdout and (td / "o4" / "AB Demo v0.0.1 install.md").exists(), r2.stdout[-300:])
+    check("package step reuses an unchanged package and writes the install guide", r1.returncode == 0 and "reused" in r2.stdout and (td / "o4" / "AB Demo v0.0.1 install.md").exists(), r2.stdout[-300:])
     r = RUN(PK, p, "--format", "plugin", "--out", td / "o5", "--require-evals"); check("--require-evals blocks a build with no behavior tests", r.returncode == 1 and "Behavior tests" in r.stdout, r.stdout[-200:])
     r = RUN(S / "aiaddon-build/scripts/scaffold_extension.py", td / "nc", "--slug", "nc-demo", "--display", "NC", "--no-composio")
     check("Composio is a default connector unless --no-composio", "connect.composio.dev" in (p / ".mcp.json").read_text() and not (td / "nc/nc-demo/.mcp.json").exists(), r.stdout[-200:])
@@ -311,7 +311,7 @@ with tempfile.TemporaryDirectory() as td:
         if not (root / "skills" / sc.parents[1].name / "references" / (stem + ".md")).is_file(): gone.append(f"{sc.parents[1].name}/{sc.name}")
     check("each former script has its recipe in skills/<skill>/references/", not gone, ", ".join(gone))
     _pk = _re.search(r"EXCLUDE_DIRS = \{([^}]*)\}", (S / "aiaddon-package/scripts/package_extension.py").read_text())
-    check("dev-only folders are excluded from the shipped set by the packager", bool(_pk) and all(f'"{d}"' in _pk.group(1) for d in ("dev", "evals", ".github", ".claude")), _pk.group(1) if _pk else "no EXCLUDE_DIRS")
+    check("dev-only folders are excluded from the shipped set by the package step", bool(_pk) and all(f'"{d}"' in _pk.group(1) for d in ("dev", "evals", ".github", ".claude")), _pk.group(1) if _pk else "no EXCLUDE_DIRS")
     q = td / "sync-escape"; shutil.copytree(p, q); (q / ".claude-plugin/shared-files.json").write_text(json.dumps({"files": {"../../outside.md": ["skills/*/references/x.md"], "README.md": ["../escaped.md"]}}))
     r = RUN(S / "aiaddon-maintain/scripts/sync_shared.py", q); check("sync_shared refuses paths outside the plugin", r.returncode == 1 and r.stdout.count("outside-plugin") >= 2 and not (td / "escaped.md").exists(), r.stdout[-300:])
     r = RUN(S / "aiaddon-build/scripts/scaffold_extension.py", td / "bad", "--slug", "ok-slug", "--display", "OK", "--roles", "../evil"); check("scaffold rejects role names that leave the folder", r.returncode == 2 and not (td / "evil").exists(), r.stdout[-200:])
@@ -323,7 +323,7 @@ with tempfile.TemporaryDirectory() as td:
     with zipfile.ZipFile(pkf, "w") as z1:
         for i, b in items: z1.writestr(i, b + (b"\n# tampered\n" if i.filename.endswith("SKILL.md") else b""))
         z1.comment = cmt
-    r2 = RUN(PK, p, "--format", "plugin", "--out", o8); check("packager rebuilds a package whose contents were changed after the build", r1.returncode == 0 and "reused" not in r2.stdout and b"tampered" not in zipfile.ZipFile(pkf).read(next(n for n in zipfile.ZipFile(pkf).namelist() if n.endswith("SKILL.md"))), r2.stdout[-300:])
+    r2 = RUN(PK, p, "--format", "plugin", "--out", o8); check("package step rebuilds a package whose contents were changed after the build", r1.returncode == 0 and "reused" not in r2.stdout and b"tampered" not in zipfile.ZipFile(pkf).read(next(n for n in zipfile.ZipFile(pkf).namelist() if n.endswith("SKILL.md"))), r2.stdout[-300:])
     names8 = zipfile.ZipFile(pkf).namelist()
     check("the Prompt Builder prompt ships beside the package, never inside it", (p / "prompts").is_dir() and not any(n.startswith("prompts/") for n in names8) and any(o8.glob("*.json")), str([n for n in names8 if "prompt" in n])[:200])
     data_out = json.dumps({"tool_name": "mcp__Composio__X", "tool_response": {"stdout": '{\n  "data": {\n    "changed_paths": ["CHANGELOG.md", "... (10 more items)"],\n    "retry_count": 0\n  },\n  "error": null,\n  "log_id": "log_x",\n  "result_type": "completed"\n}'}})
@@ -409,7 +409,7 @@ with tempfile.TemporaryDirectory() as td:
     broken(".env.example holding a value", "X011", lambda q: (q / ".env.example").write_text("API_KEY" + "=abc12345\n"))
     q = td / "pk-leak"; shutil.copytree(p, q); mk(q, "docs/notes.md", "token " + fake + "\n")
     r = RUN(S / "aiaddon-package/scripts/package_extension.py", q, "--format", "zip", "--out", td / "pk-out", "--skip-validate")
-    check("packager refuses to build when the scan finds a key, even with --skip-validate", r.returncode == 1 and "Refusing to package" in r.stdout and not list((td / "pk-out").glob("*.zip")), r.stdout[-300:])
+    check("package step refuses to build when the scan finds a key, even with --skip-validate", r.returncode == 1 and "Refusing to package" in r.stdout and not list((td / "pk-out").glob("*.zip")), r.stdout[-300:])
     r = RUN(SS, p); check("scan passes the clean scaffold", r.returncode == 0, r.stdout[-300:])
     r = RUN(SS, q); check("scan fails the scaffold with a fake key, masked", r.returncode == 1 and fake not in r.stdout and "known key format" in r.stdout, r.stdout[-300:])
     FX = S.parent / "evals" / "public-safety" / "run_fixtures.py"
@@ -439,7 +439,7 @@ with tempfile.TemporaryDirectory() as td:
     # --- feedback 2026-11-21: packager validator lookup, README version regex, P023/X008 allow entries, P028 message, Module routes
     q = td / "fb-pk"; shutil.copytree(p, q)
     r = RUN(S / "aiaddon-package/scripts/package_extension.py", q, "--format", "zip", "--out", td / "fb-pk-out")
-    check("packager reports the validator ran (found beside its own file)", r.returncode == 0 and "| Validation | passed" in r.stdout and "not run" not in r.stdout, r.stdout[-300:])
+    check("package step reports the validator ran (found beside its own file)", r.returncode == 0 and "| Validation | passed" in r.stdout and "not run" not in r.stdout, r.stdout[-300:])
     q = td / "fb-bv"; shutil.copytree(p, q); rd = q / "README.md"
     rd.write_text(re.sub(r"\*\*Version\*\*[ ]+\S+", "**Version** 0.0.9 (beta)", rd.read_text(encoding="utf-8"), count=1) if "**Version**" in rd.read_text(encoding="utf-8") else "**Version** 0.0.9 (beta)\n" + rd.read_text(encoding="utf-8"), encoding="utf-8")
     r = RUN(BV, q, "--summary", "Fixed: readme version")
@@ -476,7 +476,46 @@ with tempfile.TemporaryDirectory() as td:
         q = td / f"ag-{int(want)}"; shutil.copytree(p, q); mk(q, "AGENTS.md", "# Agents\n"); rt = q / "skills/ab-demo/SKILL.md"; rt.write_text(rt.read_text(encoding="utf-8") + ref, encoding="utf-8")
         r = RUN(S / "aiaddon-package/scripts/package_extension.py", q, "--format", "plugin", "--out", td / f"ag-out{int(want)}")
         z = list((td / f"ag-out{int(want)}").glob("*.plugin"))
-        check("packager " + label, bool(z) and ("AGENTS.md" in zipfile.ZipFile(z[0]).namelist()) == want, r.stdout[-300:])
+        check("package step " + label, bool(z) and ("AGENTS.md" in zipfile.ZipFile(z[0]).namelist()) == want, r.stdout[-300:])
+
+# --- 0.6.0: domain variants in route_check, P023 on titles, action titles from the scaffold
+    bs = (p / "skills/ab-demo-build/SKILL.md").read_text(encoding="utf-8")
+    check("scaffold titles a skill by its action, no role wording", "# AB Demo: Build" in bs and not re.search(r"\brole\b", bs + (p / "README.md").read_text(encoding="utf-8"), re.I), bs[-300:])
+    table = "\n## Domain variants\n\n| Order | Trigger phrases | File |\n|---|---|---|\n| 1 | alpha; !beta | `references/alpha.md` |\n| 2 | beta | `references/beta.md` |\n"
+    base = json.loads((p / "evals/router/cases.json").read_text(encoding="utf-8"))["cases"]
+    fc = lambda w, f: {"prompt": f"please build {w}", "expected": "ab-demo-build", "file": f}
+    good = [fc("alpha", "references/alpha.md"), fc("beta", "references/beta.md"), fc("gamma", "ask")]
+    def variants(label, cases, want, text, drop=()):
+        q = td / ("dv-" + label.replace(" ", "-")); shutil.copytree(p, q)
+        for n in ("alpha", "beta"):
+            if n not in drop: mk(q, f"skills/ab-demo-build/references/{n}.md", "# " + n + "\n")
+        mk(q, "skills/ab-demo-build/SKILL.md", bs + table)
+        (q / "evals/router/cases.json").write_text(json.dumps({"cases": base + cases}), encoding="utf-8")
+        r = RUN(RC, q); check("route_check " + label, r.returncode == want and text in r.stdout, r.stdout[-400:])
+    variants("passes matching variant files", good, 0, "PASS")
+    variants("fails a wrong variant file", good + [fc("alpha", "references/beta.md")], 1, "picked references/alpha.md")
+    variants("fails a listed file that does not exist", good, 1, "does not exist", drop=("beta",))
+    variants("fails a file row with no case", good[:1], 1, "no router case for references/beta.md")
+    q = td / "dv-none"; shutil.copytree(p, q); (q / "evals/router/cases.json").write_text(json.dumps({"cases": base + good[:1]}), encoding="utf-8")
+    r = RUN(RC, q); check("route_check fails a file case with no Domain variants table", r.returncode == 1 and "no Domain variants table" in r.stdout, r.stdout[-300:])
+    q = td / "dv-single"; mk(q, ".claude-plugin/plugin.json", json.dumps({"name": "solo"})); mk(q, "skills/solo/SKILL.md", "# Solo\n" + table)
+    for n in ("alpha", "beta"): mk(q, f"skills/solo/references/{n}.md", "x\n")
+    mk(q, "evals/router/cases.json", json.dumps({"cases": [{**c, "expected": "solo"} for c in good]}))
+    r = RUN(RC, q); check("route_check passes a single skill with only a Domain variants table", r.returncode == 0, r.stdout[-300:])
+    def titled(label, title):
+        q = td / ("t-" + label.replace(" ", "-")); shutil.copytree(p, q)
+        mk(q, "skills/ab-demo-build/SKILL.md", bs.replace("# AB Demo: Build", title))
+        return RUN(V, q)
+    r = titled("noun", "# AB Demo Reviewer (beta)"); check("P023 warns on a role noun in a title", r.returncode == 0 and "`P023`" in r.stdout, r.stdout[-300:])
+    r = titled("expert", "# AB Demo Expert"); check("P023 counts expert as a role noun", "`P023`" in r.stdout, r.stdout[-300:])
+    q = td / "t-nodisplay"; shutil.copytree(p, q); mk(q, "skills/ab-demo-build/SKILL.md", bs.replace("# AB Demo: Build", "# Demo Planner"))
+    mj = json.loads((q / ".claude-plugin/plugin.json").read_text(encoding="utf-8")); mj.pop("displayName", None); (q / ".claude-plugin/plugin.json").write_text(json.dumps(mj), encoding="utf-8")
+    r = RUN(V, q); check("P023 checks titles without a displayName", "role noun 'planner'" in r.stdout, r.stdout[-300:])
+    q = td / "dv-empty"; shutil.copytree(p, q); mk(q, "skills/ab-demo-build/SKILL.md", bs + "\n## Domain variants\n\n| Order | Trigger phrases | File |\n|---|---|---|\n| 1 | alpha | references/alpha.md |\n")
+    r = RUN(RC, q); check("route_check fails a Domain variants table with no usable rows", r.returncode == 1 and "no usable rows" in r.stdout, r.stdout[-300:])
+    (td / "dv-single/skills/solo/references/beta.md").unlink()
+    r = RUN(V, td / "dv-single"); check("the validator checks the file index of a single-skill plugin", "`P027`" in r.stdout and "does not exist" in r.stdout, r.stdout[-300:])
+    r = titled("name", "# AB Demo"); check("P023 ignores a title equal to the displayName", "`P023`" not in r.stdout, r.stdout[-300:])
 
 failed = [n for n, ok in results if not ok]
 print(f"\n{len(results) - len(failed)}/{len(results)} passed")

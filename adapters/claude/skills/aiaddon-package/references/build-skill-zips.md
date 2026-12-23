@@ -21,7 +21,7 @@ No plugin-dir is a usage error: say so and stop.
 - Skills = every sub-folder of `<plugin-dir>/skills/` (sorted by name; files are ignored), narrowed by `only`. If none: say `no skills under <plugin-dir>/skills` and stop (failed).
 - A skill folder without `SKILL.md`: say `SKIP <name>: no SKILL.md`, build nothing for it, and mark the run failed (it continues with the other skills).
 - Entries are the skill's own files under `<name>/<relative path>` with forward slashes. Directory entries are not counted.
-- Exclusions, the same as the packager (see `package-extension.md`):
+- Exclusions, the same as the package step (see `package-extension.md`):
 
   | Kind | Excluded |
   |---|---|

@@ -95,9 +95,16 @@ Routing one prompt:
 | 4 | problem | A prompt routes to the wrong skill | route each case `prompt` (section 3); compare to its `expected` | `'<prompt>' routed to <got>, expected <expected>` |
 | 5 | problem | A skill has fewer than 2 cases | for every folder under `skills/` except the router: count cases whose `expected` equals the folder name; at least 2 | `skill <skill> has <n> router case(s); at least 2 are required` |
 | 6 | problem | No ambiguous case | at least one case has `expected` equal to `ask` | `no ambiguous case (expected 'ask')` |
+| 8 | problem | A case with `file` picks another file | parse the `| Order | Trigger phrases | File |` table under `Domain variants` in the expected skill's `SKILL.md` (same matching rules as section 3; `ask` when no row matches) | `'<prompt>' picked <got>, expected <file>` |
+| 9 | problem | A case has `file` but the expected skill has no such table | the table is missing | `'<prompt>' names a file, but skill <skill> has no Domain variants table` |
+| 10 | problem | A listed file does not exist | every File cell of every `Domain variants` table exists in that skill's folder | `skill <skill>: listed file <file> does not exist` |
+| 11 | problem | A file row has no case | some case has that skill as `expected` and that `file` | `skill <skill>: no router case for <file>` |
+| 12 | problem | A `Domain variants` table without usable rows | the heading is there but no row has phrases and a file in backticks | `skill <skill>: Domain variants table has no usable rows` |
 | 7 | problem | The cases file cannot be used | the file must be JSON with a `cases` list, each item with `prompt` and `expected` | report the error as a problem line (the old script crashed here); do not skip the check |
 
 Notes:
+
+- Rows 8 to 12 apply only to plugins with a `Domain variants` table or `file` cases. A plugin whose only skill is the entry skill needs no routing table when it has that table: every case routes to it, and rows 2 and 6 are skipped.
 
 - Row 7 is the only addition: the old script crashed on a bad file. Here Claude reports it as a FAIL row instead.
 - Case count in the output is the number of items in `cases` (0 when rows 1 to 3 stop the run).

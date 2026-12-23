@@ -24,4 +24,4 @@ the recipe `aiaddon-package/references/package-extension.md` with `<skill-dir>`,
 
 ## This builder's naming
 
-This plugin's role skills are named `claude-<role>` (Claude-specific by design), so they cannot be uploaded individually to claude.ai or the API (`claude` is a reserved word there); they work as plugin components. To upload one on its own, copy the folder and rename it. Extensions built for users follow the user's acronym (or none) and must pass `--target upload` before individual skill upload.
+This plugin's skills are named `aiaddon` and `aiaddon-<action>`, with no reserved word, so their names pass the upload rule. Extensions built for users follow the naming standard (`aiaddon/references/standards.md` section 1) and must pass `--target upload` before individual skill upload.

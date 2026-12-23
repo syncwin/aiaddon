@@ -8,7 +8,7 @@ Keep to the **portable set** so the skill works in Claude Code, claude.ai upload
 
 | Field | Rule |
 |---|---|
-| `name` | role slug, kebab-case, ≤64, equals folder; platform prefixes per standards §1 |
+| `name` | action slug (what it does), kebab-case, ≤64, equals folder; platform prefixes per standards §1 |
 | `description` | trigger first ("Use when...", real phrases users type) with the key use case in that first sentence, then what + when + trigger phrases; ≤300 chars recommended (`S021`, `S022`); combined with `when_to_use` it is cut at 1,536 chars; ≤1,024 for API |
 | `metadata` | `author`, `company`, `version` (free-form map) |
 | `license` | SPDX |
@@ -50,6 +50,18 @@ Extract the actual steps, tools, corrections, and output shape from the conversa
 
 ## Domain variants
 
-One skill covering several frameworks: body routes by variant to `references/<variant>.md`; shared setup stated once.
+Skills are workflow steps. One skill covering several apps, platforms or products: one skill per step, one how-to file per variant in that skill's own `references/<variant>.md`; shared setup stated once.
+
+The `SKILL.md` that owns the files indexes them under the heading `Domain variants`:
+
+| Order | Trigger phrases | File |
+|---|---|---|
+| 1 | first app; its other name; !excluded phrase | `references/<variant>.md` |
+
+Phrases are separated by `;` and match whole words; the first matching row wins; `!` excludes. No row matches: ask, or use the "no file yet" path. A router eval case (`evals/router/cases.json`) may add `"file": "references/<variant>.md"` next to `expected` (`"file": "ask"` for no match).
+
+Each how-to file holds: how to detect it, version checked, access method, safe-write rules, common jobs, known problems, checks, official docs links.
+
+**No file yet:** read the official docs, plan, get a yes, do the work, mark unproven facts unverified, offer to save a new file.
 
 End every skill with a scratchpad step (`aiaddon/references/scratchpad.md`).

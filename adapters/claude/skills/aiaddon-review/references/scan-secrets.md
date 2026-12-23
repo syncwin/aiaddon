@@ -17,7 +17,7 @@ Replaces the former script `scan_secrets.py`. Claude follows this recipe with Gr
 
 Find passwords, API keys and private data stored in plain text in the extension folders, archives, git history and built packages the user names. It reads files only and sends nothing anywhere. Values are always masked in the report (never print a full secret).
 
-Use it: (a) when asked, or when a key may have leaked (step 7 of the review workflow); (b) as the blocking secret and private-data scan in every review, even unasked (step 7a); (c) by the packager before and after building. Any finding fails the review.
+Use it: (a) when asked, or when a key may have leaked (step 7 of the review workflow); (b) as the blocking secret and private-data scan in every review, even unasked (step 7a); (c) by the package step before and after building. Any finding fails the review.
 
 After a hit: move the value to `userConfig` with `"sensitive": true` (or an environment variable), then rotate the key, because anyone who received a copy still has the old one. For a value already in history, a package or a release, rotate first, then follow past leak remediation in `public-safety.md` section 6. Never force-push without the owner's explicit OK.
 

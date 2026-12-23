@@ -1,6 +1,6 @@
 # Targets and Formats
 
-Target choice and the review step come first (packager SKILL.md steps 1 and 2).
+Target choice and the review step come first (aiaddon-package SKILL.md steps 1 and 2).
 
 | Target | Output | Notes |
 |---|---|---|
@@ -36,5 +36,5 @@ It follows the validate-extension recipe (blocks on errors), derives the visible
 - [ ] README accurate for the targets actually produced
 - [ ] `LICENSE` matches declared license; `CREDITS.md` present
 - [ ] Companion prompt and install guide delivered next to the package
-- [ ] Behavior tests ran after the last skill change (packager row "Behavior tests")
+- [ ] Behavior tests ran after the last skill change (package report row "Behavior tests")
 - [ ] Scratchpad emitted

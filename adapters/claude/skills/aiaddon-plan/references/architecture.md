@@ -5,7 +5,7 @@
 ```
 <plugin-slug>/
 ├── .claude-plugin/plugin.json     # manifest (marketplace.json here too if private marketplace)
-├── skills/<role-slug>/SKILL.md    # router = <plugin-slug>; + references/ scripts/ assets/; each skill self-contained (standards §7)
+├── skills/<plugin>-<action>/SKILL.md  # router = <plugin-slug>; + references/ scripts/ assets/; each skill self-contained (standards §7)
 ├── agents/*.md   hooks/hooks.json (not for directory plugins)   .mcp.json   commands/ (legacy only)
 ├── prompts/<title-slug>.json      # Prompt Builder companion prompt (always)
 ├── README.md  CHANGELOG.md  LICENSE
@@ -23,14 +23,16 @@ Prefer `userConfig` over text placeholders for values users must supply.
 
 ## Router rule
 
-Every plugin has one entry skill named exactly like the plugin. With one skill, that skill is the entry point and does the work: no separate router. With two or more, the entry skill is a router: it detects context, picks a mode, hands off, and holds no task logic, and role skills use the user's acronym prefix if one was chosen (`mt-extractor`), else bare roles (`extractor`). Capability skills stay usable on their own when named directly.
+Every plugin has one entry skill named exactly like the plugin. With one skill, that skill is the entry point and does the work: no separate router. With two or more, the entry skill is a router: it detects context, picks a mode, hands off, and holds no task logic, and the other skills are named by the naming standard (`aiaddon/references/standards.md` section 1). Capability skills stay usable on their own when named directly.
 
 ## How many skills
 
 - **Split** when triggers, outputs, or lifecycle differ, or the body would pass ~500 lines even with references.
 - **Merge** when they always fire together, share triggers, or one is meaningless alone.
 - **Foundation** material used by several skills (naming, standards, scratchpad) lives once as a shared reference, not as a skill.
-- Skills are roles (`developer`, `reviewer`), not activities. Progressive disclosure: frontmatter always loaded, body on trigger, references/scripts on demand.
+- **Workflow first:** skills are workflow steps, named for what they do. A plugin covering several apps, platforms or products keeps one skill per step, with one how-to file per app or platform in that skill's `references/` (`aiaddon-build/references/skills.md`, "Domain variants").
+- **Order of steps** in generated plugins. New project: requirements and tech choice, plan, one yes, build, checks, critique (UI), review, release. Existing project: detect, read-only review once per project (save the result, repeat only after big changes), only essential questions, plan, yes, build on the existing tech.
+- Progressive disclosure: frontmatter always loaded, body on trigger, references/scripts on demand.
 
 ## Choosing the component
 
@@ -42,6 +44,10 @@ Every plugin has one entry skill named exactly like the plugin. With one skill, 
 | Isolated context, restricted tools, parallel or cheaper model | agent |
 | Extend another publisher's extension | add-on (own plugin + `dependencies`) |
 | User-supplied settings | `userConfig` |
+| Rule that always applies in a project | `AGENTS.md` / `CLAUDE.md` |
+| Knowledge needed only sometimes | skill, or a file in its `references/` |
+
+Follow the official guide (https://code.claude.com/docs/en/features-overview, checked 2026-12-23). An instruction is a request, not a guarantee: what must happen every time is a hook or a script (limits: `standards.md` §5d). Exceptions need a written reason, e.g. a risky product stays its own skill when a how-to file proves less safe.
 
 Component support differs by surface (agents, hooks, local MCP, LSP, `bin/` do not load everywhere): check `aiaddon-build/references/components-extra.md` §Surface support and pick components for the weakest target the user named.
 
@@ -55,4 +61,4 @@ Component support differs by surface (agents, hooks, local MCP, LSP, `bin/` do n
 
 ## Output
 
-Confirmed tree, skill list with one-line roles, draft `plugin.json`, and the companion prompt's fields (3 to 6, per `aiaddon/references/companion-prompt.md` §4). Loop back only if authoring shows a boundary was wrong.
+Confirmed tree, skill list with one line on what each does, draft `plugin.json`, and the companion prompt's fields (3 to 6, per `aiaddon/references/companion-prompt.md` §4). Loop back only if authoring shows a boundary was wrong.

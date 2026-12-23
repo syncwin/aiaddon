@@ -25,7 +25,7 @@ Run this recipe from the packaging steps (see `package-extension.md`), whenever 
 
 | Mode | Behaviour |
 |---|---|
-| Default, no spec, no file yet | Write a default prompt built from the manifest (see "Default spec"): task, stage (only when the plugin has more than one role skill), files, details. |
+| Default, no spec, no file yet | Write a default prompt built from the manifest (see "Default spec"): task, stage (only when the plugin has more than one stage skill), files, details. |
 | With a spec (`--spec FILE`) | Write the prompt from the spec `{"title"?, "description"?, "content", "variables"}`. `content` must be text and `variables` an object, otherwise stop with: `spec needs "content" (text) and "variables" (object)`. |
 | File already there | Check it and leave it untouched, unless force (`--force`) or a spec is given. |
 | Out (`--out DIR`) | Also copy the checked file into DIR (next to the packaged extension). |
@@ -44,7 +44,7 @@ Plugin (a `.claude-plugin/plugin.json` exists):
 | name (the invocation slug) | `name` in plugin.json, or the folder name if missing |
 | title | `displayName`, else the name with `-` turned into spaces and each word capitalized |
 | description | `description`, or empty |
-| role skills | for each `skills/*/SKILL.md` in sorted order, skip the one whose folder name equals the plugin name; the entry is (folder name, first `# ` heading text, or the folder name with `-` to spaces and capitalized) |
+| stage skills | for each `skills/*/SKILL.md` in sorted order, skip the one whose folder name equals the plugin name; the entry is (folder name, first `# ` heading text, or the folder name with `-` to spaces and capitalized) |
 | version | `version`, default `0.0.1` |
 
 Skill (a `SKILL.md` in the folder, no plugin.json):
@@ -54,7 +54,7 @@ Skill (a `SKILL.md` in the folder, no plugin.json):
 | name | front matter `name`, or the folder name |
 | title | first `# ` heading in the file, or the name with `-` to spaces and capitalized |
 | description | front matter `description` (a folded or literal block is joined into one line with single spaces; surrounding quotes removed) |
-| role skills | none |
+| stage skills | none |
 | version | the front matter line `  version: <value>` (indented; quotes removed), default `0.0.1` |
 
 Neither: stop with `not a plugin or skill directory: <dir>`. Remove a leading byte order mark; treat CRLF as LF when reading the front matter.
@@ -67,7 +67,7 @@ Short description: the description text up to the first `. ` (period and space),
 
 Spec title is the title. Spec description is: `<short>. Fill in the task and run <title> in one step.`
 
-Spec content is these lines joined with newlines (`<slug>` is the invocation name, `<title>` the title). The Stage line appears only when the plugin has more than one role skill:
+Spec content is these lines joined with newlines (`<slug>` is the invocation name, `<title>` the title). The Stage line appears only when the plugin has more than one stage skill:
 
 ```
 # <title>
@@ -89,7 +89,7 @@ Variables, in this order (stage only when present). Fields are type, label, plac
 | Name | Type | Label | Placeholder | Context | maxLength | required | options |
 |---|---|---|---|---|---|---|---|
 | task | Textarea | Task | Describe what you need in your own words. | What goes in, what should come out, and any rules it must follow. | 3000 | true | empty |
-| stage | Radio | Stage | stage | `Pick the step to run. Not sure: leave it on the first option and the entry skill decides. Skills: ` then each role as `<Title> = /<slug>:<folder name>` joined by `; `, then a period | "" (none) | false | `Let It Decide` then each role's title, one per line |
+| stage | Radio | Stage | stage | `Pick the step to run. Not sure: leave it on the first option and the entry skill decides. Skills: ` then each stage skill as `<Title> = /<slug>:<folder name>` joined by `; `, then a period | "" (none) | false | `Let It Decide` then each stage skill's title, one per line |
 | files | Checkbox | Files | files | Where the files for this task are, if there are any. | "" | false | the four lines below |
 | details | Textarea | Details | Anything else: deadlines, names, examples, things to avoid. | Everything the task needs that isn't a file. | 2000 | false | empty |
 

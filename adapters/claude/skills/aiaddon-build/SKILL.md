@@ -5,9 +5,11 @@ description: >
 license: MIT
 ---
 
-# AI Add-on Builder Developer
+# AI Add-on Builder: Build
 
 Build only what the plan confirmed. No approved plan in context: hand to `aiaddon:aiaddon-plan` first. Load the one reference for the component:
+
+0. **Decision check first:** `aiaddon/references/standards.md` §5d; nothing is built without the listed rules and a yes.
 
 | Component | Reference |
 |---|---|
@@ -38,7 +40,7 @@ Build only what the plan confirmed. No approved plan in context: hand to `aiaddo
 - **Secure by default:** every component follows `aiaddon/references/standards.md` §5c (exec-form commands, quoted `${CLAUDE_PLUGIN_ROOT}`, path containment, fail-closed guards, no secrets); the reference templates already do.
 - **Script paths (E9):** every plugin you build tells its skills to copy needed scripts once per session into the working folder (for example `./tools/`) and run them from there; never put a `/root/.claude` or `~/.claude` path in a shell command (`X014` error in the validator).
 - **Versions:** a new app or plugin starts at `0.0.1` with a Keep a Changelog `CHANGELOG.md`; patch or minor bumps through the beta; `1.0.0` only on the owner's word (`aiaddon-maintain/references/versioning.md`).
-- **Model routing default:** the generated plugin ships an `AGENTS.md` saying the top model plans, decides and reviews, and cheaper models execute, and names it in the router `SKILL.md` (the packager ships `AGENTS.md` only when a shipped file names it). Before any model override on a worker, check which tools that worker needs and keep a model that has them.
+- **Model routing default:** the generated plugin ships an `AGENTS.md` saying the top model plans, decides and reviews, and cheaper models execute, and names it in the router `SKILL.md` (the packaging recipe ships `AGENTS.md` only when a shipped file names it). Before any model override on a worker, check which tools that worker needs and keep a model that has them.
 - Copy the shared foundation (scratchpad, efficiency ladder, lean build, security; standards §5) into generated extensions when relevant.
 - **Directory-compliant by default:** no hook files, no shipped scripts, no non-text files, text-only frontmatter; guardrails are recipe steps (copy `aiaddon-review/references/screen-text.md` into the new plugin's `references/` instead of a script). Hooks, scripts and local MCP servers only when the user asks after being told the directory refuses them from non-Verified organizations (they still work for private and GitHub-marketplace installs); offer skill or command instructions, `userConfig` with `sensitive: true`, or a remote MCP over HTTP first (`references/hooks.md`, `references/mcp-servers.md`).
 - Every skill, agent, and connector you write ends with a scratchpad step.
@@ -46,7 +48,7 @@ Build only what the plan confirmed. No approved plan in context: hand to `aiaddo
 - Run the de-duplication pass (`aiaddon-maintain/references/versioning.md` Part 1) on each skill written.
 - Write the behavior tests with the skills, not after: at least 3 cases per skill a user can call, in `evals/` (`references/testing.md`).
 - **Public safety, always:** every scaffold includes the `.gitignore` preset, a `.env.example` with variable names only (no values), a `PUBLIC-SAFETY.md` and, when the author chose a public contact, a `.public-safety-allow` line for it (`references/scaffold-extension.md` writes all of them). Never embed a secret, key, token, personal address, client name, internal URL or local user path in any file, example or test fixture: take values from `userConfig` (`"sensitive": true`) or environment variables, and assemble fake keys in tests at run time. Follow `aiaddon-review/references/scan-secrets.md` and `public-safety-scan.md` on the folder before handing to review; a finding blocks (`aiaddon-review/references/public-safety.md`).
-- Apply the naming standard (`aiaddon/references/standards.md` section 1) to every skill, agent and command you write; the scaffolder refuses role-noun names, and the validator fails any slip (`P019` to `P023`).
+- Apply the naming standard (`aiaddon/references/standards.md` section 1) to every skill, agent and command you write; the scaffolder refuses names that are job titles, and the validator fails any slip (`P019` to `P023`).
 - Apply the router standard (same file) to any extension with more than one skill: the scaffolder writes the routing table, tie-break rules, default question, loading rule and a starter `evals/router/cases.json`; replace its starter phrases with the real ones from the plan and follow `aiaddon-review/references/route-check.md` until it passes.
 - Enforcement and quality bar: `aiaddon/references/standards.md` §5b and §5d.
 
