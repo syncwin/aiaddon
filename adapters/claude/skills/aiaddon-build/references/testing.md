@@ -56,5 +56,5 @@ Read transcripts, not just outputs; cut instructions that cause wasted work; gen
 Before packaging, every skill a user can call has been run against its test prompts and graded by someone other than the author of the run:
 
 - `claude plugin eval` (its judge model grades; the default small judge misreads long, table-heavy replies, so pass `--judge-model sonnet` or stronger for rubric graders), or the manual loop with the `aiaddon:aiaddon-grade` agent in a fresh context. The session that wrote the skill never grades its own output.
-- Results newer than the last skill change: the packager reports stale or missing results, and `--require-evals` blocks the build.
+- Results newer than the last skill change: the package step reports stale or missing results, and `--require-evals` blocks the build.
 - Then `aiaddon:aiaddon-review` (`validate-extension.md`; `selftest.md` if recipes changed) and `claude plugin validate --strict`.

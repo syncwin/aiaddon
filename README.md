@@ -4,7 +4,7 @@ Tell Claude what you want. Use your own words, and AI Add-on Builder turns that 
 
 **Download:** [aiaddon.plugin](https://github.com/syncwin/aiaddon/releases/latest/download/aiaddon.plugin) (asset of the latest GitHub release)
 
-**Version** 0.5.0 · **Author** @wasimness · **Company** SyncWin · **Contact** support@syncwin.com · **License** MIT
+**Version** 0.6.0 · **Author** @wasimness · **Company** SyncWin · **Contact** support@syncwin.com · **License** MIT
 
 ## What you can build
 
@@ -89,7 +89,7 @@ Agents: `aiaddon:aiaddon-grade` grades test runs against their assertions, and `
 
 | Connector | Used by | For | Without it |
 |---|---|---|---|
-| Composio (`https://connect.composio.dev/mcp`) | `aiaddon:aiaddon-package`, and any role when a build needs an outside app | Pushing, tagging, and releasing on GitHub; reaching other apps a build depends on | Skills work as usual; GitHub goes through your own GitHub connector or `gh` |
+| Composio (`https://connect.composio.dev/mcp`) | `aiaddon:aiaddon-package`, and any stage when a build needs an outside app | Pushing, tagging, and releasing on GitHub; reaching other apps a build depends on | Skills work as usual; GitHub goes through your own GitHub connector or `gh` |
 
 **Naming.** Router skill = plugin name (`aiaddon`); every other skill and agent is prefixed `aiaddon-` and named for an action (`aiaddon-review`, not a role noun). The validator enforces this for every extension it builds. Other platform layers could sit beside this one later (`skills/aiaddon/references/platforms.md`).
 
@@ -98,7 +98,7 @@ Agents: `aiaddon:aiaddon-grade` grades test runs against their assertions, and `
 Everything this plugin creates is treated as a public repository, even when you never say so. Each plan states what is public (source, docs, generic examples) and what stays private (keys, tokens, passwords, personal data, client names, internal URLs, local user paths, logs, memory files). Every scaffold includes a `.gitignore` preset, a `.env.example` with names only, and a `PUBLIC-SAFETY.md`.
 
 - **Scan, blocking:** the recipes `aiaddon-review/references/scan-secrets.md` and `public-safety-scan.md` check the working tree, every line of git history (`git log --all -p`) and the contents of built `.zip` and `.plugin` files, with standard git and OS commands. Allowed false positives go in `.public-safety-allow`.
-- **Enforced three ways:** the validator (`X008` to `X013`), the packager (refuses to build or release on any finding and scans inside the produced zip), and CI (job `public-safety` on every push and pull request).
+- **Enforced three ways:** the validator (`X008` to `X013`), the package step (refuses to build or release on any finding and scans inside the produced zip), and CI (job `public-safety` on every push and pull request).
 - **If something already leaked:** detect, tell the user, rotate or revoke the credential first, rewrite history with `git filter-repo` (or BFG), force-push only after your explicit OK, re-create affected releases and tags, ask GitHub Support to purge cached views and pull-request refs, then re-scan to prove zero traces. Steps: `skills/aiaddon-review/references/public-safety.md`.
 - **Turn on GitHub's own protection** for every public repository: Settings > Code security > secret scanning and push protection (and private vulnerability reporting). They complement this scan; they do not replace it.
 
@@ -123,7 +123,7 @@ Every change also runs CodeQL, a secret scan, the injection screen, and the full
 
 ## Status
 
-Version 0.5.0. Maintainer CI (dev tools in `dev/`, not shipped): every push to `main` and every pull request runs the 214 self-tests and 43 router cases, the directory validator, the secret scan, the injection screen, and the trigger simulation on Python 3.9 to 3.13, and `claude plugin validate --strict` passed before release. The `evals/` folder holds five live cases for `claude plugin eval`; the last full run (2026-10-12, Sonnet as judge) scored 0.93, 0.73 above the same tasks without the plugin; six-run repeats scored 1.00 on audits, intake, and scaffolding. Run them yourself with `claude plugin eval . --allow-tools Bash Write Edit --judge-model sonnet` (the shell cases need the sandbox tools bubblewrap and socat on Linux; the default small judge misreads long, table-heavy replies). Platform facts were checked against Anthropic's documentation on 2026-10-11. If you find a mismatch, please open an issue.
+Version 0.6.0. Maintainer CI (dev tools in `dev/`, not shipped): every push to `main` and every pull request runs the 214 self-tests and 43 router cases, the directory validator, the secret scan, the injection screen, and the trigger simulation on Python 3.9 to 3.13, and `claude plugin validate --strict` passed before release. The `evals/` folder holds five live cases for `claude plugin eval`; the last full run (2026-10-12, Sonnet as judge) scored 0.93, 0.73 above the same tasks without the plugin; six-run repeats scored 1.00 on audits, intake, and scaffolding. Run them yourself with `claude plugin eval . --allow-tools Bash Write Edit --judge-model sonnet` (the shell cases need the sandbox tools bubblewrap and socat on Linux; the default small judge misreads long, table-heavy replies). Platform facts were checked against Anthropic's documentation on 2026-10-11. If you find a mismatch, please open an issue.
 
 ## Contributing and credits
 

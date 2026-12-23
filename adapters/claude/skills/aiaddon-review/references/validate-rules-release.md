@@ -59,7 +59,7 @@ Glob `prompts/*.json`.
 
 | # | ID | Sev | What to check | Pattern or threshold | Message |
 |---|---|---|---|---|---|
-| 113 | `C000` | info | no `prompts/*.json` file | none found | `no companion prompt in prompts/: the packager creates one (companion_prompt.py)` |
+| 113 | `C000` | info | no `prompts/*.json` file | none found | `no companion prompt in prompts/: the package step creates one (companion_prompt.py)` |
 | 114 | `C000` | info | the companion prompt rules cannot be found | the `aiaddon-package` recipe for companion prompts is missing | `companion prompt checker not found; skipped` |
 | 115 | `C002` | error | each error the companion prompt check returns | see section 6 | the error text itself |
 | 116 | `C003` | warn | each warning the companion prompt check returns | see section 6 | the warning text itself |
@@ -138,7 +138,7 @@ Module routes: a core router that routes to skills of other plugins in the same 
 | 139 | `P025` | error | a skill cannot be reached | every skill folder except the router must appear in some Skill or Then cell | `'<skill>' is not reachable from the router table: add a row (or a Then entry) for it` (path: that skill's SKILL.md) |
 | 140 | `P026` | error | the router lacks a standard phrase (case-insensitive text search of the router SKILL.md) | needed text: `skill tool`, `relative`, `closed question`, `never answer` | `router standard missing: <label>` with labels: for `skill tool` "load the chosen skill with the Skill tool using the full slug <plugin>:<skill>"; for `relative` "fallback: read the skill's SKILL.md by relative path when there is no Skill tool"; for `closed question` "a default: when no row matches, ask one closed question with options"; for `never answer` "never answer the task itself" |
 | 141 | `P028` | warn if an `evals/` folder exists, else info | no `evals/router/cases.json` | file must exist | `no router evals: add evals/router/cases.json with at least 2 prompts per skill and some ambiguous ones (expected 'ask')` (then stop the router checks) |
-| 142 | `P027` | error | every problem that the route-check recipe returns | follow `references/route-check.md`; one finding per problem | the problem text itself (path: `evals/router/cases.json`) |
+| 142 | `P027` | error | every problem that the route-check recipe returns (a single-skill plugin: only when its `SKILL.md` has a `Domain variants` table) | follow `references/route-check.md`; one finding per problem | the problem text itself (path: `evals/router/cases.json`) |
 
 ### 5.17 Naming standard (rows 143 to 148)
 
@@ -151,7 +151,7 @@ Needs a plugin name. Prefix `pre` is `<name>-`.
 | 145 | `P020` | error | with more than one skill, a skill other than the router lacks the prefix | `startswith(pre)` | `skill '<skill>' must be prefixed '<pre>' (every skill except the router)` |
 | 146 | `P021` | error | an agent (`agents/**/*.md`, name from frontmatter else file stem) lacks the prefix | `startswith(pre)` | `agent '<name>' must be prefixed '<pre>'` |
 | 147 | `P022` | error | a command (`commands/**/*.md`) file stem lacks the prefix and is not the plugin name | `startswith(pre)` or equals `<name>` | `command '<stem>' must be prefixed '<pre>'` |
-| 148 | `P023` | error (warn for a listed legacy name) | a skill, agent or command name ends in a role noun (skip the router itself); a name listed in `.public-safety-allow` as `P023:<path-glob>:<name>` is only a warning, so new names stay an error | strip the prefix, then apply the role noun rules in section 3 | `'<name>' ends in the role noun '<noun>': name it for the action (-review, not -reviewer; -plan, not -planner)`; listed: `'<name>' ends in the role noun '<noun>' (allowed by .public-safety-allow; new names must use the action style)` |
+| 148 | `P023` | error (warn for a listed legacy name) | a skill, agent or command name ends in a role noun (skip the router itself), or, as a warning only, a `SKILL.md` H1 title does (ignore a trailing parenthetical and the displayName inside the title); a name listed in `.public-safety-allow` as `P023:<path-glob>:<name>` is only a warning, so new names stay an error | strip the prefix, then apply the role noun rules in section 3 | `'<name>' ends in the role noun '<noun>': name it for the action (-review, not -reviewer; -plan, not -planner)`; listed: `'<name>' ends in the role noun '<noun>' (allowed by .public-safety-allow; new names must use the action style)`; title: `title '<title>' ends in the role noun '<noun>': say what the skill does (Review, not Reviewer)` |
 
 ### 5.18 Public safety (rows 149 to 159)
 

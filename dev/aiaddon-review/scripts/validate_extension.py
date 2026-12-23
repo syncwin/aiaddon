@@ -531,7 +531,7 @@ def check_prompts(root, name=""):
     pd = root / "prompts"
     files = sorted(pd.glob("*.json")) if pd.is_dir() else []
     if not files:
-        add("info", "C000", root, "no companion prompt in prompts/: the packager creates one (companion_prompt.py)"); return
+        add("info", "C000", root, "no companion prompt in prompts/: the package step creates one (companion_prompt.py)"); return
     try:
         sys.dont_write_bytecode = True  # never leave __pycache__ inside the plugin being checked
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "aiaddon-package" / "scripts"))
@@ -685,7 +685,7 @@ def check_script_paths(root):
         if hit: add("error", "X014", hj, f"hook command names {hit}; use ${{CLAUDE_PLUGIN_ROOT}} or a working-folder copy")
 
 ROLE_NOUN = re.compile(r"(er|or|ist|ant|ian)$")
-ROLE_NOUN_OK = {"user", "order", "folder", "server", "cluster", "number", "layer", "filter", "other", "error", "parser", "buffer", "border",
+ROLE_NOUN_OK = {"router", "user", "order", "folder", "server", "cluster", "number", "layer", "filter", "other", "error", "parser", "buffer", "border",
                 "master", "letter", "cover", "water", "paper", "power", "tensor", "vector", "sensor", "monitor", "timer", "inner", "outer", "after", "wrapper"}
 ROLE_NOUNS = set("""planner developer maintainer reviewer packager cleaner prompter builder writer checker auditor validator generator manager helper
 assistant expert specialist analyst researcher drafter architect designer operator strategist engineer tester fixer scanner runner creator
@@ -703,8 +703,11 @@ MODULE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)+$|^[a-z0-9][a-z0-9-]*:[a-z0-
 def check_router(root, name, sdirs):
     """P024 routed slug is not a real skill, P025 skill unreachable from the router table, P026 router lacks the routing standard,
     P027 router eval case routes wrong, P028 router evals or table missing."""
-    if len(sdirs) < 2 or not name: return
+    if not name: return
     rp = root / "skills" / name / "SKILL.md"
+    if len(sdirs) == 1 and rcheck and rp.exists() and rcheck.parse_table(read(rp) or "", "Domain variants", raw=True) is not None:
+        for b in rcheck.check(root)[0]: add("error", "P027", rp, b)  # one skill: only its how-to file index is checked
+    if len(sdirs) < 2: return
     if not rp.exists(): return
     text = read(rp) or ""
     rows = rcheck.parse_table(text) if rcheck else None
@@ -757,6 +760,14 @@ def check_naming(root, name, sdirs):
         if rn and psafe and psafe.allowed_text(naming_rules, "P023", w.relative_to(root).as_posix(), n, ""):  # listed in .public-safety-allow as `P023:<path-glob>:<name>`
             add("warn", "P023", w, f"'{n}' ends in the role noun '{rn}' (allowed by .public-safety-allow; new names must use the action style)")
         elif rn: add("error", "P023", w, f"'{n}' ends in the role noun '{rn}': name it for the action (-review, not -reviewer; -plan, not -planner)")
+    mf = root / ".claude-plugin" / "plugin.json"
+    try: display = str(json.loads(read(mf) or "{}").get("displayName") or "")
+    except ValueError: display = ""
+    for d in sdirs:  # titles too: warning only
+        h = re.search(r"^# (.+)$", read(d / "SKILL.md") or "", re.M)
+        t = re.sub(r"\([^)]*\)\s*$", "", h.group(1).strip()) if h else ""
+        words = re.findall(r"[a-z]+", (t.replace(display, " ") if display else t).lower())
+        if words and role_noun(words[-1]): add("warn", "P023", d / "SKILL.md", f"title '{h.group(1).strip()}' ends in the role noun '{words[-1]}': say what the skill does (Review, not Reviewer)")
 
 ENV_USE = re.compile("|".join(ENV_READ.pattern.split("|")[:3] + [r"\$\{(?!CLAUDE_|user_config)[A-Z][A-Z0-9_]*\}"]))
 

@@ -11,7 +11,7 @@ Part of the scaffold recipe `scaffold-extension.md` (read it first: inputs, chec
 - `.env.example`
 - `PUBLIC-SAFETY.md`
 - `.public-safety-allow` (only when an email is given)
-- `evals/router/cases.json` (only with roles)
+- `evals/router/cases.json` (only with `--roles`)
 
 ### `README.md`
 Compose with these parts (one blank line between sections):
@@ -24,7 +24,7 @@ Compose with these parts (one blank line between sections):
 
 ## Skills
 
-| Skill | Role |
+| Skill | Does |
 |---|---|
 | `<slug>` | Router |
 | `<slug>-<role>` | <Role> |        (one row per role; with no roles a single row: `(none yet)` with an empty Role cell)
@@ -172,7 +172,7 @@ Keep the Checks line aligned with how the public-safety scan is described in `ai
 email:*:<email>
 ```
 
-### `evals/router/cases.json` (only with roles)
+### `evals/router/cases.json` (only with `--roles`)
 2-space indentation, trailing newline:
 ```
 { "_note": "Router cases: expected = first skill the router's Routing table must pick, or 'ask'. Checked by the route-check recipe (aiaddon-review/references/route-check.md).",

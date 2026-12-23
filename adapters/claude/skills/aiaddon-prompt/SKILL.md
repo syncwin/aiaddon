@@ -5,7 +5,7 @@ description: >
 license: MIT
 ---
 
-# Prompt Builder
+# AI Add-on Builder: Prompt
 
 Prompt Builder output is a clear prompt. A capable model can follow it without guessing, and it never contains the answer to the task.
 

@@ -2,7 +2,9 @@
 
 Extract answers from the conversation and attached files first. Decide items 2 to 8 yourself and show them as defaults in the plan; ask at most three questions, only ones the user alone can answer, in the same message as the plan, in plain words. Treat attached learnings/checklists as raw material to generalize: flag project-specific details and ask whether they belong.
 
-**Large build** (several skills or components, or a port or merge): the three-question limit does not apply. Before building, list what is already decided with its source and ask everything still open in question boxes (the question tool; a numbered list where there is none).
+**Every build** starts with the decision check and shows its decided list (`aiaddon/references/standards.md` §5d).
+
+**Large build** (several skills or components, or a port or merge): the three-question limit does not apply. Before building, ask everything still open in question boxes (the question tool; a numbered list where there is none).
 
 ## Ask (skip anything already known)
 
@@ -11,9 +13,9 @@ Extract answers from the conversation and attached files first. Decide items 2 t
 3. **Type and components** (decide yourself, then confirm; only scaffold confirmed ones): skills · connectors · agents · hooks · commands (legacy) · custom MCP server · add-on for an existing extension · update to an existing one.
 4. **Connectors:** service, existing vs custom, auth, which skills use it. Composio is in every plan by default (`aiaddon-build/references/connectors.md`); drop it only when the user says so or nothing reaches outside apps. Check which connectors the account already has and show them as already connected. Whenever the extension reads outside content (connectors, web pages), the plan includes the injection guardrail by default: a hook that screens tool output with the bundled local model in Claude Code and Cowork (`aiaddon-build/references/local-models.md`).
 5. **Install method:** derived from answer 1 (table below). Never offer public release.
-6. **Naming:** exact required style, else Title Case visible name + kebab-case role slugs. **Acronym:** user's choice or none (standards).
+6. **Naming:** exact required style, else Title Case visible name + kebab-case action slugs. **Acronym:** user's choice or none (standards).
 7. **Metadata** (all optional): author, company, contact, license. Show them as empty defaults in the plan; set only what the user supplies.
-8. **Tests:** every skill gets behavior tests in the plan: assertion graders for checkable outputs, rubric graders for subjective ones (tone, summaries), plus should and should-not trigger prompts. A private draft may defer them, but the reviewer blocks a release without them.
+8. **Tests:** every skill gets behavior tests in the plan: assertion graders for checkable outputs, rubric graders for subjective ones (tone, summaries), plus should and should-not trigger prompts. A private draft may defer them, but the review blocks a release without them.
 
 ## Business use
 

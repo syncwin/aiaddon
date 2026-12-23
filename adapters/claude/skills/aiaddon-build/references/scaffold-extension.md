@@ -26,7 +26,7 @@ Create a lean Claude plugin skeleton: only the components asked for, with real s
 | `--email` | empty | Public author contact (only if the author chose to publish one). |
 | `--url` | empty | Author URL; must start with `https://`. |
 | `--license` | `MIT` | License id. |
-| `--roles a,b` | none | Comma list of stage skills to stub (action style: plan, build, review). |
+| `--roles a,b` | none | Comma list of actions, one stage skill each (action style: plan, build, review). |
 | `--prefix` | none | Only accepted values: empty, `none`, or exactly the slug. |
 | `--agents` | off | Add an empty `agents/` folder. |
 | `--hooks` | off | Not directory-compliant. Only when the user asked for hooks after being told the Anthropic directory refuses them from non-Verified organizations: adds `hooks/hooks.json` and the README line `Not directory-compliant: contains hooks (private or GitHub-marketplace installs only)`. |
@@ -40,19 +40,19 @@ Create a lean Claude plugin skeleton: only the components asked for, with real s
 | 1 | out-dir, slug and display given; slug matches the pattern | show the inputs table |
 | 2 | Slug is not reserved: it must not be `claude`, `anthropic`, `anthropics` or `cc-plugin`, nor start with one of them followed by `-` | `slug '<slug>' is reserved for Anthropic's own plugins; pick a name of your own and put the brand in --display` |
 | 3 | `--prefix` is empty, `none` or the slug | `--prefix must equal the plugin slug '<slug>' (naming standard: every skill except the router is prefixed with the plugin name)` |
-| 4 | Each role (and the prefix) is lowercase letters, digits and hyphens | `role and prefix names must be lowercase letters, digits, and hyphens: <list>` |
-| 5 | No role is a role noun (see list below) | `role names must be skill or action style (review, build, plan), not role nouns: <role> (<noun>), ...` |
+| 4 | Each action (and the prefix) is lowercase letters, digits and hyphens | `action and prefix names must be lowercase letters, digits, and hyphens: <list>` |
+| 5 | No action is a role noun (see list below) | `--roles entries must be action style (review, build, plan), not role nouns: <role> (<noun>), ...` |
 | 6 | display, description, author, company, email and url are single-line (no control characters) | `display, description, author, company, email, and url must be single-line text` |
 | 7 | `--url`, if given, starts with `https://` | `--url must start with https://` |
 | 8 | `<out-dir>/<slug>` does not exist | `exists: <path>` (never overwrite) |
 
-Role nouns: the last hyphen-separated word of a role name is a role noun when it is in this list: planner developer maintainer reviewer packager cleaner prompter builder writer checker auditor validator generator manager helper assistant expert specialist analyst researcher drafter architect designer operator strategist engineer tester fixer scanner runner creator publisher deployer migrator optimizer organizer grader comparator finder handler adviser advisor coach bot. Also when it is 6 or more letters long, ends in `er`, `or`, `ist`, `ant` or `ian`, and is not one of: user order folder server cluster number layer filter other error parser buffer border master letter cover water paper power tensor vector sensor monitor timer inner outer after wrapper.
+Role nouns: the last hyphen-separated word of a name is a role noun when it is in this list: planner developer maintainer reviewer packager cleaner prompter builder writer checker auditor validator generator manager helper assistant expert specialist analyst researcher drafter architect designer operator strategist engineer tester fixer scanner runner creator publisher deployer migrator optimizer organizer grader comparator finder handler adviser advisor coach bot. Also when it is 6 or more letters long, ends in `er`, `or`, `ist`, `ant` or `ian`, and is not one of: user order folder server cluster number layer filter other error parser buffer border master letter cover water paper power tensor vector sensor monitor timer inner outer after wrapper router.
 
 ## Naming
 | Item | Rule |
 |---|---|
-| Skill name | Router: `<slug>`. Role skills: `<slug>-<role>` when there are roles (naming standard: prefix with the plugin name). Without roles there are no role skills. |
-| Title | Router: `<display>`. Role skill: `<display> <Role>` with the role in title case. |
+| Skill name | Router: `<slug>`. Stage skills: `<slug>-<role>` when there are actions (naming standard: prefix with the plugin name). Without `--roles` there are no stage skills. |
+| Title | Router: `<display>`. Stage skill: `<display>: <Action>` with the action in title case. |
 | Today | Use today's date (ISO, `YYYY-MM-DD`) and its year. |
 | Description of the plugin | `<description>` or, when empty, `<display>.` |
 
@@ -94,7 +94,7 @@ Router only. Detect context, pick the skill, hand off.
 
 Finish with the scratchpad (`references/scratchpad.md`).
 ```
-Routing section (only with roles; the table has one row per role, numbered from 1):
+Routing section (only with `--roles`; the table has one row per action, numbered from 1):
 ```
 ## Routing table
 
@@ -110,11 +110,11 @@ First matching row wins; phrases match as whole words. Put the most specific row
 
 **How to load the chosen skill:** call the Skill tool with the full slug `<slug>:<skill>`. On a surface without the Skill tool, read that skill's `SKILL.md` by relative path from the plugin root (`skills/<skill>/SKILL.md`) and follow it.
 ```
-Role skill description: `<Role> role for <display>. Use when the task needs the <role> stage.` Role skill body:
+Stage skill description: `<Role> step for <display>. Use when the task needs the <role> stage.` Stage skill body:
 ```
-# <display> <Role>
+# <display>: <Role>
 
-Steps for the <role> role go here as numbered rules.
+Steps for the <role> stage go here as numbered rules.
 
 Finish with the scratchpad (`<slug>/references/scratchpad.md`).
 ```
@@ -178,7 +178,7 @@ Create the default Prompt Builder companion prompt as `prompts/<display-slug>.js
 | Item | Result |
 |---|---|
 | Path | `<out-dir>/<slug>` |
-| Skills | <router and role skill names, comma separated> |
+| Skills | <router and stage skill names, comma separated> |
 | Extras | <among agents, hooks, connectors, composio, guardrail: those that are on, comma separated; or none> |
 | Companion prompt | <prompts/ (default; edit the form fields to match the skills) | not created | FAILED: reason> |
 

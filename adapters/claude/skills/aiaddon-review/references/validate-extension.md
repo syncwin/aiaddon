@@ -150,7 +150,9 @@ Role nouns for `P023`. A slug ends in a role noun when its last word is one of:
 `planner developer maintainer reviewer packager cleaner prompter builder writer checker auditor validator generator manager helper assistant expert specialist analyst researcher drafter architect designer operator strategist engineer tester fixer scanner runner creator publisher deployer migrator optimizer organizer grader comparator finder handler adviser advisor coach bot`
 
 Or when the last word is 6+ letters, ends with `(er|or|ist|ant|ian)$`, and is not one of these allowed words:
-`user order folder server cluster number layer filter other error parser buffer border master letter cover water paper power tensor vector sensor monitor timer inner outer after wrapper`
+`user order folder server cluster number layer filter other error parser buffer border master letter cover water paper power tensor vector sensor monitor timer inner outer after wrapper router`
+
+`P023` also checks each `SKILL.md` H1 title, as a warning: drop a trailing parenthetical and the displayName inside the title, then apply the same word rule to the last word left.
 
 ## 4. Procedure
 

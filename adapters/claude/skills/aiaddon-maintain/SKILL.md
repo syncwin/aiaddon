@@ -5,8 +5,10 @@ description: >
 license: MIT
 ---
 
-# AI Add-on Builder Maintainer
+# AI Add-on Builder: Maintain
 
+0. **Decision check first:** `aiaddon/references/standards.md` §5d.
+0a. **Existing extension:** before any question, run the read-only review (`aiaddon:aiaddon-review`) once and save the result; repeat only after big changes. Then ask only what is essential, plan, get a yes, and build on the existing tech.
 1. **Read everything** in the target first (all files). Identify type, current version, stable contract.
 2. **Flow** by target: `references/updating.md`.
 3. **Scope:** change only what was asked; confirm larger restructures.

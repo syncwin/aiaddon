@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 0.6.0: Workflow-first plugins and decided rules
+
+**Added**
+- Planner: skills are workflow steps; each app, platform or product a plugin covers is a how-to file in the skill that uses it (`Domain variants`), found through an index of trigger words. Includes what each file holds and a safe path when an app has no file yet.
+- Planner: choice of skill, file, agent, connector, project instructions, hook or script by Claude's official guide, with exceptions allowed for a written reason.
+- Decision check before every build or change: list the decided rules that apply with their source, stop and ask on a conflict or gap, and have the independent reviewer check each one.
+- Existing projects get one saved read-only review before any questions, then keep their current tech.
+- Router check: cases can name the expected how-to file, and the file must exist.
+- No paid spend, scheduled task or automation without the user's explicit yes.
+
+**Changed**
+- `P023` also warns about role nouns in skill titles.
+- No role names in titles, wording or generated plugins: names say what a skill does. Skill slugs are unchanged.
+
 ## 0.5.0: Enforcement and reuse
 
 **Added**

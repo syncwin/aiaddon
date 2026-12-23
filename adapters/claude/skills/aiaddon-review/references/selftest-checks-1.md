@@ -5,7 +5,7 @@ Part of the self-test recipe `selftest.md`; read its sections 1, 2 and 9 first (
 ## Contents
 
 - 3. Checks 1 to 22: fixture, validator basics, robustness, simulator
-- 4. Checks 23 to 52: shell paths, cleaner, workflows, modes, directory target
+- 4. Checks 23 to 52: shell paths, clean step, workflows, modes, directory target
 - 5. Checks 53 to 86: companion prompt, manifest names, scaffold, packaging
 
 ## 3. Checks 1 to 22: fixture, validator basics, robustness, simulator
@@ -29,24 +29,24 @@ Part of the self-test recipe `selftest.md`; read its sections 1, 2 and 9 first (
 | 15 | rejects non-object hook handler without crashing | `hooks/hooks.json` = `{"hooks":{"Stop":[{"hooks":["x"]}]}}`; `V` | verdict fail, `H003` present, no crash or stack trace |
 | 16 | missing dir exits 2 | `V` on a path that does not exist | usage error (2) |
 | 17 | empty dir exits 2 | `V` on a new empty folder | usage error (2) |
-| 18 | packager skips symlinks | Copy `F`, add a symlink `leak.md` pointing to `/etc/hostname`; package as zip | success and no archive member ends in `leak.md`; if symlinks are unsupported here, count as PASS (name it `packager skips symlinks (symlinks unsupported here, skipped)`) |
-| 19 | packager defaults missing version | Remove `version` from `plugin.json`; package as zip with `--skip-validate` | success and an output file name contains `v0.0.1` |
+| 18 | package step skips symlinks | Copy `F`, add a symlink `leak.md` pointing to `/etc/hostname`; package as zip | success and no archive member ends in `leak.md`; if symlinks are unsupported here, count as PASS (name it `packaging skips symlinks (symlinks unsupported here, skipped)`) |
+| 19 | package step defaults missing version | Remove `version` from `plugin.json`; package as zip with `--skip-validate` | success and an output file name contains `v0.0.1` |
 | 20 | simulator: install | Run `simulate` install on `F` (see `simulate.md`) | success and the output has the row `Router skill = plugin name` answered `yes` |
 | 21 | simulator: builder triggers | Run `simulate` triggers on this plugin's root (the folder holding `skills/`) | success |
 | 22 | simulator: builder install | Run `simulate` install on this plugin's root | success |
 
-## 4. Checks 23 to 52: shell paths, cleaner, workflows, modes, directory target
+## 4. Checks 23 to 52: shell paths, clean step, workflows, modes, directory target
 
 | # | Check name | Setup and mutation | PASS when |
 |---|---|---|---|
 | 23 | E10 flags /root/.claude in a shell command | Copy `F`; append to its first `SKILL.md` a fenced bash block holding a python call to a script under the root user's Claude config folder (plugins/x/scripts/run.py); `V` | verdict fail and `X014` |
-| 24 | E10 packager refuses while X014 exists | Package that copy as zip with `--skip-validate` | verdict fail (exit 1) and `X014` in the output |
+| 24 | E10 package step refuses while X014 exists | Package that copy as zip with `--skip-validate` | verdict fail (exit 1) and `X014` in the output |
 | 25 | E10 passes a working-folder copy | Copy `F`; append to its first `SKILL.md` a fenced bash block holding `cp -r skills/x/scripts ./tools && python ./tools/run.py`; `V` | verdict pass and no `X014` |
-| 26 | cleaner inventory finds the duplicated paragraph | Run cleaner `inventory` on `evals/clean-duplicate-plugin/fixture/dupe-helper` (`inventory.md`) | success and the total of exact duplicate paragraphs is 1 |
-| 27 | cleaner proof passes when the unique line survives | Copy that fixture to `cl-good`; in `skills/filing/SKILL.md` delete the paragraph line starting `Invoice details captured` and the blank line after it; run cleaner `prove` original vs `cl-good` (`prove.md`) | success and `PASS` |
-| 28 | cleaner proof fails when a unique line is lost | Copy `cl-good` to `cl-bad`; remove the line `Always ask for the invoice number before filing.`; `prove` original vs `cl-bad` | verdict fail, output contains `LOST` and `invoice number` |
-| 29 | cleaner archive is a dry-run by default | Run cleaner `archive` on `cl-good` for `skills/filing/SKILL.md` with an archive folder that does not exist (`archive.md`) | success, the file still exists, the archive folder was not created |
-| 30 | no-loss gate fails dropped clause and must->should | Run `no-loss-check` with old `fixtures/old.md` and new `fixtures/new_lossy.md` from the cleaner skill (`no-loss-check.md`) | verdict fail; output contains `CLAUSE FLAG` and `DOWNGRADE` |
+| 26 | clean step inventory finds the duplicated paragraph | Run clean `inventory` on `evals/clean-duplicate-plugin/fixture/dupe-helper` (`inventory.md`) | success and the total of exact duplicate paragraphs is 1 |
+| 27 | clean step proof passes when the unique line survives | Copy that fixture to `cl-good`; in `skills/filing/SKILL.md` delete the paragraph line starting `Invoice details captured` and the blank line after it; run clean `prove` original vs `cl-good` (`prove.md`) | success and `PASS` |
+| 28 | clean step proof fails when a unique line is lost | Copy `cl-good` to `cl-bad`; remove the line `Always ask for the invoice number before filing.`; `prove` original vs `cl-bad` | verdict fail, output contains `LOST` and `invoice number` |
+| 29 | clean step archive is a dry-run by default | Run clean `archive` on `cl-good` for `skills/filing/SKILL.md` with an archive folder that does not exist (`archive.md`) | success, the file still exists, the archive folder was not created |
+| 30 | no-loss gate fails dropped clause and must->should | Run `no-loss-check` with old `fixtures/old.md` and new `fixtures/new_lossy.md` from the clean skill (`no-loss-check.md`) | verdict fail; output contains `CLAUSE FLAG` and `DOWNGRADE` |
 | 31 | no-loss gate passes a clean pair | old `fixtures/old.md`, new `fixtures/new_clean.md` | verdict pass |
 | 32 | no-loss gate has no list-number or rule-reference false positives | old `evals/no-loss-rules/rules_old.md`, new `evals/no-loss-rules/rules_new.md` | output has no `number/threshold` and does contain `TITLE (merged heading)` |
 | 33 | accepts valid workflow | `mk`: `workflows/a.js` = `export const meta = { name: 'a', description: 'b' }`, then `const r = await agent('x')`, then `return r` (three lines) (this text is `GOOD_WF`); `V` | verdict pass |
@@ -98,8 +98,8 @@ Part of the self-test recipe `selftest.md`; read its sections 1, 2 and 9 first (
 | 72 | python MCP scaffold wires PYTHONPATH and an install hook | copy `F`, delete `servers/` and `.mcp.json`, add MCP server `py-srv` (python) | success; its `.mcp.json` entry has `PYTHONPATH` in `env`; `hooks/hooks.json` contains `SessionStart`; `V` verdict pass (N) |
 | 73 | node MCP scaffold puts dependencies in the root package.json | copy `F`, add MCP server `js-srv` (node) | success; root `package.json` contains `@modelcontextprotocol/sdk`; `servers/js-srv/package.json` does not exist |
 | 74 | package plugin | package `F` as format `plugin` into `out` (`package-extension.md`) | success and file `AB Demo v0.0.1.plugin` exists |
-| 75 | packager copies companion prompt beside the package | after 74 | `out/ab-demo.json` exists |
-| 76 | packager writes the Markdown companion prompt from the same source | read `out/AB Demo v0.0.1 prompt.md` | contains `<prompt>`, `{{task}}` and `<fields>`; all ASCII |
+| 75 | package step copies companion prompt beside the package | after 74 | `out/ab-demo.json` exists |
+| 76 | package step writes the Markdown companion prompt from the same source | read `out/AB Demo v0.0.1 prompt.md` | contains `<prompt>`, `{{task}}` and `<fields>`; all ASCII |
 | 77 | install guide mentions the prompt files | read `out/AB Demo v0.0.1 install.md` | contains `prompt.md` |
 | 78 | --prompts md ships only the Markdown file | package zip with `--prompts md` into `out-md` | success; the `.md` file exists; `ab-demo.json` does not |
 | 79 | --prompts json ships only the JSON file | package zip with `--prompts json` into `out-js` | success; `ab-demo.json` exists; the `.md` file does not |

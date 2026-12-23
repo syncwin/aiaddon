@@ -132,7 +132,7 @@ Windows PowerShell 5.1 can store backslashes in entry names; list the entries an
 ## Step 11: report (print exactly this shape)
 
 ```
-### Scratchpad: Extension Packager
+### Scratchpad: Package
 **Scope:** <kind> `<working folder name>` -> <format>
 
 | Item | Result |

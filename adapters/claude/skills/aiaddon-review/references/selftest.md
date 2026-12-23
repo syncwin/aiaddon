@@ -1,6 +1,6 @@
 # Self-test (recipe)
 
-Replaces the former script `selftest.py`. Run this checklist after any change to the builder's tooling or recipes. Claude performs each check with its own tools (Read, Glob, Grep, Write, Edit, and Bash only for standard OS and git commands such as `cp -r`, `unzip -l`, `git ls-files`). Nothing here is code to save and run. There are 180 checks (numbered 1 to 180, same order as the original script).
+Replaces the former script `selftest.py`. Run this checklist after any change to the builder's tooling or recipes. Claude performs each check with its own tools (Read, Glob, Grep, Write, Edit, and Bash only for standard OS and git commands such as `cp -r`, `unzip -l`, `git ls-files`). Nothing here is code to save and run. There are 193 checks (numbered 1 to 193).
 
 ## Contents
 
@@ -13,7 +13,7 @@ Replaces the former script `selftest.py`. Run this checklist after any change to
 
 Purpose: prove the builder's checks still catch what they must and still pass what they must. Build a fixture plugin, check the validator passes it, break it in known ways and confirm each break is caught, package it in both formats, and exercise the helper recipes.
 
-Output: one line per check, `PASS <name>` or `FAIL <name>`; a FAIL also carries up to 300 characters of the actual output as detail; then a blank line and `<passed>/<total> passed`. Verdict: all 180 passed = success (original exit 0); any FAIL = failure (original exit 1). Report every FAIL to the user with its detail; do not hide or retry a failing check.
+Output: one line per check, `PASS <name>` or `FAIL <name>`; a FAIL also carries up to 300 characters of the actual output as detail; then a blank line and `<passed>/<total> passed`. Verdict: all 193 passed = success (original exit 0); any FAIL = failure (original exit 1). Report every FAIL to the user with its detail; do not hide or retry a failing check.
 
 ## 2. Conventions used in the tables
 
@@ -34,12 +34,12 @@ The checks load on demand from two files; run all of them, in order.
 
 | Checks | Sections | File |
 |---|---|---|
-| 1 to 86 | fixture, validator basics, robustness, simulator, shell paths, cleaner, workflows, modes, directory target, companion prompt, manifest names, scaffold, packaging | `references/selftest-checks-1.md` |
-| 87 to 180 | connectors, rules, caching, shared files, release helper, injection screen, packaging edge cases, guardrail, distribution standard, naming, router, public safety | `references/selftest-checks-2.md` |
+| 1 to 86 | fixture, validator basics, robustness, simulator, shell paths, clean, workflows, modes, directory target, companion prompt, manifest names, scaffold, packaging | `references/selftest-checks-1.md` |
+| 87 to 193 | connectors, rules, caching, shared files, release helper, injection screen, packaging edge cases, guardrail, distribution standard, naming, router, public safety | `references/selftest-checks-2.md` |
 
 ## 9. Notes on checks marked (N)
 
-These were tests of scripts or of the hook that are being removed from the plugin. They are kept so no check is lost; apply the replacement below, and still count each as one of the 180:
+These were tests of scripts or of the hook that are being removed from the plugin. They are kept so no check is lost; apply the replacement below, and still count each as one of the 193:
 
 - 66: replaced by "no generated files in the plugin": no `__pycache__` folder and no stray `.pyc` files exist anywhere under the plugin root after running the checks.
 - 72, 123, 128, 135, 140 (guardrail hook and scaffold wiring): the `PostToolUse` guardrail hook and `scripts/guardrail` are removed. Replace with: the scaffold writes no hook that runs a script (check the fixture's `hooks/hooks.json` is absent or has no `command` entries that run `python`, `node` or any `.py`/`.js` file), and the manual screen in `screen-text.md` is the only guardrail. For 72, only the installed-dependency (`PYTHONPATH`) wiring remains if the python MCP scaffold still ships; follow `scaffold-mcp-server.md`. For 128, check instead that `screen-text.md` names the tools it covers: WebFetch, WebSearch and any Composio tool (`mcp__plugin_aiaddon_composio__` and `mcp__claude_ai_Composio__` prefixes) and no others. For 135 use the same texts D and E against the manual screen: D (JSON data) is not flagged, E (attack inside a JSON string) is.

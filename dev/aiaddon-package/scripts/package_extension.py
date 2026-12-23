@@ -189,7 +189,7 @@ def main(argv):
         sys.dont_write_bytecode = True; sys.path.insert(0, str(rd.parent))
         from release_diff import diff, summary
         rows.append(("Since " + prev.name, summary(diff(prev, dest))))
-    print(f"### Scratchpad: Extension Packager\n**Scope:** {kind} `{root.name}` → {fmt}\n\n| Item | Result |\n|---|---|")
+    print(f"### Scratchpad: Package\n**Scope:** {kind} `{root.name}` → {fmt}\n\n| Item | Result |\n|---|---|")
     for k, v in rows: print(f"| {k} | {v} |")
     return 0
 

@@ -4,7 +4,8 @@
 Usage: route_check.py <plugin-dir> [--cases evals/router/cases.json] [--json]
 Reads the routing table in the router skill (skills/<plugin>/SKILL.md, the table under the heading "Routing table":
 `| Order | Trigger phrases | Skill | Then |`, phrases separated by `;`, matched as whole words, first matching row wins; a phrase starting with `!` excludes the row when it appears),
-routes every case prompt, and compares with the expected slug (`ask` = no row matches: the router asks its one closed
+routes every case prompt (a case with `file` is also checked against the expected skill's `Domain variants` table
+`| Order | Trigger phrases | File |`, and every listed file needs to exist and have a case), and compares with the expected slug (`ask` = no row matches: the router asks its one closed
 question). Exit 0 when every case routes as expected, 1 on a mismatch or a missing table, 2 on usage.
 """
 import json, re, sys
@@ -42,20 +43,35 @@ def check(root, cases_path=None):
     name = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["name"] if (root / ".claude-plugin" / "plugin.json").exists() else root.name
     router = root / "skills" / name / "SKILL.md"
     if not router.exists(): return [f"no router skill skills/{name}/SKILL.md"], 0
+    skills = {d.name for d in (root / "skills").iterdir() if d.is_dir()} - {name}
+    empty, variants = [], {}  # skill -> rows of its `Domain variants` table
+    for s in sorted(skills | {name}):
+        f = root / "skills" / s / "SKILL.md"
+        v = parse_table(f.read_text(encoding="utf-8-sig"), "Domain variants", raw=True) if f.exists() else None
+        if v: variants[s] = v
+        elif v is not None: empty.append(f"skill {s}: Domain variants table has no usable rows")
     rows = parse_table(router.read_text(encoding="utf-8-sig"))
-    if not rows: return ["router has no Routing table (`| Order | Trigger phrases | Skill | Then |`)"], 0
+    single = not rows and not skills and name in variants  # one skill has nothing to route between
+    if not rows and not single: return ["router has no Routing table (`| Order | Trigger phrases | Skill | Then |`)"], 0
     cp = Path(cases_path) if cases_path else root / "evals" / "router" / "cases.json"
     if not cp.exists(): return [f"no router cases at {cp}"], 0
     cases = json.loads(cp.read_text(encoding="utf-8-sig")).get("cases", [])
-    bad = []
+    bad = empty
     for c in cases:
-        got = route(rows, c["prompt"])
+        got = name if single else route(rows, c["prompt"])
         if got != c["expected"]: bad.append(f"'{c['prompt']}' routed to {got}, expected {c['expected']}")
-    skills = {d.name for d in (root / "skills").iterdir() if d.is_dir()} - {name}
+        if "file" not in c: continue
+        if c["expected"] not in variants: bad.append(f"'{c['prompt']}' names a file, but skill {c['expected']} has no Domain variants table"); continue
+        picked = route(variants[c["expected"]], c["prompt"])
+        if picked != c["file"]: bad.append(f"'{c['prompt']}' picked {picked}, expected {c['file']}")
+    for s, v in variants.items():
+        for f in sorted({row[2] for row in v}):
+            if not (root / "skills" / s / f).is_file(): bad.append(f"skill {s}: listed file {f} does not exist")
+            if not any(c["expected"] == s and c.get("file") == f for c in cases): bad.append(f"skill {s}: no router case for {f}")
     for s in sorted(skills):
         n = sum(1 for c in cases if c["expected"] == s)
         if n < 2: bad.append(f"skill {s} has {n} router case(s); at least 2 are required")
-    if not any(c["expected"] == "ask" for c in cases): bad.append("no ambiguous case (expected 'ask')")
+    if not single and not any(c["expected"] == "ask" for c in cases): bad.append("no ambiguous case (expected 'ask')")
     return bad, len(cases)
 
 def main(argv):

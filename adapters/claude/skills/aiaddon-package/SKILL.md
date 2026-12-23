@@ -5,7 +5,7 @@ description: >
 license: MIT
 ---
 
-# AI Add-on Builder Packager
+# AI Add-on Builder: Package
 
 1. Run `aiaddon:aiaddon-review` on the exact files first (the script below re-runs it and blocks on errors).
 1a. **Public safety gate:** the recipes `aiaddon-review/references/scan-secrets.md` and `public-safety-scan.md` (with git history) on the folder must pass before anything is built or released; the packaging recipe (`references/package-extension.md`) runs the same scan on the folder, refuses to build on any finding, and scans inside the produced zip or `.plugin` (nested archives included) before it keeps it. Never override it; fix the finding, rotate the credential, and see `aiaddon-review/references/public-safety.md` section 6 if it is already in history or a release.

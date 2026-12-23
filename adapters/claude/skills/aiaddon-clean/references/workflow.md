@@ -1,4 +1,4 @@
-# Cleaner workflow details
+# Clean workflow details
 
 Contents: what the scripts measure, thresholds, reading flagged text, applying, split by heading, proof, limits.
 
