@@ -444,6 +444,11 @@ with tempfile.TemporaryDirectory() as td:
     rd.write_text(re.sub(r"\*\*Version\*\*[ ]+\S+", "**Version** 0.0.9 (beta)", rd.read_text(encoding="utf-8"), count=1) if "**Version**" in rd.read_text(encoding="utf-8") else "**Version** 0.0.9 (beta)\n" + rd.read_text(encoding="utf-8"), encoding="utf-8")
     r = RUN(BV, q, "--summary", "Fixed: readme version")
     check("bump_version rewrites a README version that differs from plugin.json", r.returncode == 0 and "**Version** 0.0.2 (beta)" in rd.read_text(encoding="utf-8") and "0.0.9" not in rd.read_text(encoding="utf-8").split("\n\n")[0], rd.read_text(encoding="utf-8")[:200])
+    q = td / "bv-badge"; shutil.copytree(p, q); rd = q / "README.md"
+    rd.write_text("# Demo\n\n**Version** 0.0.0\n\nVersion 0.0.1 passed the checks.\n\nWorks with **Version** 9.9.9 of another tool.\n", encoding="utf-8")
+    r = RUN(BV, q, "--summary", "Fixed: stale badge")
+    t = rd.read_text(encoding="utf-8")
+    check("bump_version corrects a stale README badge and leaves history and other products' versions alone", r.returncode == 0 and "**Version** 0.0.2\n" in t and "Version 0.0.1 passed the checks." in t and "**Version** 9.9.9 of another tool" in t, t)
     q = td / "fb-p23"; shutil.copytree(p, q); mk(q, "skills/ab-demo-reviewer/SKILL.md", skill_md("ab-demo-reviewer"))
     rt = q / "skills/ab-demo/SKILL.md"; rt.write_text(rt.read_text(encoding="utf-8").replace("| 1 | build; build this | `ab-demo-build` | (none) |", "| 1 | build; build this | `ab-demo-build` | (none) |\n| 2 | review it | `ab-demo-reviewer` | (none) |"), encoding="utf-8")
     r = RUN(V, q); check("P023 is an error for a role-noun name that is not listed", r.returncode == 1 and "`P023`" in r.stdout, r.stdout[-300:])

@@ -34,7 +34,7 @@ AI Add-on Builder: plans, builds, checks and packages Claude skills, plugins, co
 - Public safety (`X008` to `X013`): every extension is public; `.gitignore` preset, `PUBLIC-SAFETY.md`, `.env.example`; never auto force-push, history rewrites need the owner's explicit OK (`adapters/claude/skills/aiaddon-review/references/public-safety.md`).
 
 ## Model routing
-Opus plans, decides, writes self-contained briefs with a report word limit, and reviews every result. Haiku for search, reading and mechanical edits. Sonnet for coding, tests and multi-step work. Do 1-2 tool calls inline.
+The lead model plans, decides, writes self-contained briefs with a report word limit, and reviews every result. Cheaper worker models do search, reading and mechanical edits, and coding, tests and multi-step work. The lead and worker models are chosen per task from those available, and the user confirms them. Do 1-2 tool calls inline.
 
 ## Docs
 README.md, CONTRIBUTING.md, CHANGELOG.md, SECURITY.md; ideas and feedback in `IMPROVEMENTS.md`.
